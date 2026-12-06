@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="200" height="200" viewBox="0 0 200 200" fill="none">
+  <rect width="200" height="200" fill="#F6F0E2"/>
+  <path d="M1 1h198v198H1z" stroke="#174F8B" stroke-opacity=".16" stroke-width="2"/>
+  <path d="M100 15 119 52 159 41 148 81 185 100 148 119 159 159 119 148 100 185 81 148 41 159 52 119 15 100 52 81 41 41 81 52z" fill="#FFFDF7" fill-opacity=".72" stroke="#174F8B" stroke-opacity=".24" stroke-width="2"/>
+  <path d="M100 57 112 81 138 75 131 100 155 112 130 124 136 150 112 138 100 163 88 138 63 150 69 124 45 112 69 100 63 75 88 81z" fill="#E8F0EE" fill-opacity=".62" stroke="#458F94" stroke-opacity=".32" stroke-width="1.5"/>
+  <circle cx="100" cy="110" r="13" fill="#F1D18A" fill-opacity=".42" stroke="#B96549" stroke-opacity=".3" stroke-width="1.5"/>
+  <path d="M1 100h14m170 0h14M100 1v14m0 170v14" stroke="#B96549" stroke-opacity=".18" stroke-width="2"/>
+  <circle cx="9" cy="9" r="2" fill="#B96549" fill-opacity=".45"/><circle cx="191" cy="9" r="2" fill="#B96549" fill-opacity=".45"/>
+  <circle cx="9" cy="191" r="2" fill="#B96549" fill-opacity=".45"/><circle cx="191" cy="191" r="2" fill="#B96549" fill-opacity=".45"/>
+</svg>
