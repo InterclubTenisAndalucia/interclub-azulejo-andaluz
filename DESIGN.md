@@ -10,6 +10,7 @@
 
 ## Cerámica
 
+- Fotografía editorial propia de una pista andaluza al anochecer, con espacio oscuro para el titular y cerámica pintada al fondo.
 - Base de blanco cal cálido, con juntas visibles y un patrón vectorial repetible de estrella, roseta y filigrana, fieles al sello del Interclub.
 - Verde bosque #0A442C como color principal; marfil y verde salvia para contraste y detalles.
 - Medallón de ocho puntas con pétalos radiales y filigrana fina en las esquinas, dibujado para esta página.
@@ -17,7 +18,7 @@
 
 ## Movimiento y acceso
 
-- Entrada breve del titular y dibujo del motivo de portada.
+- Entrada breve del titular y la ficha de competición.
 - Revelado escalonado de los paneles al entrar en pantalla, junto con movimiento sutil al abrir marcadores y pasar por las tarjetas.
 - Las animaciones se reducen cuando el sistema tiene activado `prefers-reduced-motion`.
 

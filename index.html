@@ -69,12 +69,9 @@
     .nav-action { display:inline-flex; align-items:center; justify-content:center; min-height:44px; padding:0 17px; color:var(--forest-deep); background:#e5ecdf; border:1px solid #f5f2e7; font-size:.7rem; font-weight:800; letter-spacing:.07em; text-decoration:none; text-transform:uppercase; transition:transform .18s ease,background .18s ease; }
     .nav-action:hover { transform:translateY(-2px); background:#f5f2e7; }
     .menu-toggle { display:none; width:46px; height:46px; color:var(--porcelain); background:transparent; border:1px solid rgba(255,255,255,.55); font-size:1.25rem; cursor:pointer; }
-    .hero { position:relative; isolation:isolate; display:flex; align-items:center; min-height:min(840px,calc(100svh - 78px)); overflow:hidden; color:var(--porcelain); background:var(--forest-deep); }
-    .hero::before { content:""; position:absolute; z-index:-2; inset:0; background:linear-gradient(100deg,rgba(3,38,24,.94),rgba(10,68,44,.86)),url("assets/azulejo-andaluz.svg?v=2") center/320px 320px repeat; }
+    .hero { position:relative; isolation:isolate; display:flex; align-items:center; min-height:min(840px,calc(100svh - 78px)); overflow:hidden; color:var(--porcelain); background:var(--forest-deep) url("assets/interclub-court.jpg?v=1") center/cover no-repeat; }
+    .hero::before { content:""; position:absolute; z-index:-2; inset:0; background:linear-gradient(90deg,rgba(3,38,24,.94) 0%,rgba(3,38,24,.83) 39%,rgba(10,68,44,.48) 72%,rgba(10,68,44,.64) 100%),linear-gradient(0deg,rgba(3,38,24,.44),transparent 62%); }
     .hero::after { content:""; position:absolute; z-index:-1; inset:18px; border:1px solid rgba(230,239,226,.42); pointer-events:none; }
-    .hero-lines { position:absolute; z-index:-1; top:50%; right:4%; width:min(45vw,540px); transform:translateY(-50%); overflow:visible; opacity:.72; }
-    .hero-lines path { fill:rgba(230,239,226,.035); stroke:#e5ece2; stroke-width:2; stroke-dasharray:1; stroke-dashoffset:1; animation:tile-draw 1.6s .35s ease forwards; }
-    .hero-lines circle:nth-of-type(n+3) { transform-box:fill-box; transform-origin:center; animation:rosette-breathe 8s ease-in-out infinite; }
     .hero-layout { position:relative; z-index:1; display:grid; grid-template-columns:minmax(0,1fr) 310px; gap:clamp(28px,6vw,88px); align-items:end; padding-top:clamp(76px,10vh,122px); padding-bottom:clamp(105px,13vh,148px); }
     .hero-copy { max-width:730px; animation:ceramic-arrive .75s cubic-bezier(.2,.7,.2,1) both; }
     .hero-kicker,.section-kicker { margin:0 0 18px; color:var(--leaf); font-size:.72rem; font-weight:800; letter-spacing:.18em; line-height:1.4; text-transform:uppercase; }
@@ -261,8 +258,6 @@
     .reveal-group.is-visible > .format-item:hover,.reveal-group.is-visible > .format-feature:hover { transform:translateY(-5px); }
     @keyframes ceramic-arrive { from { opacity:0; transform:translateY(17px); } to { opacity:1; transform:translateY(0); } }
     @keyframes hero-arrive { from { opacity:0; } to { opacity:1; } }
-    @keyframes tile-draw { to { stroke-dashoffset:0; } }
-    @keyframes rosette-breathe { 0%,100% { transform:scale(.97); opacity:.72; } 50% { transform:scale(1.035); opacity:.94; } }
     @keyframes match-open { from { opacity:0; transform:translateY(-8px); } to { opacity:1; transform:none; } }
     @media (max-width:980px) {
       .nav-links { gap:14px; }
@@ -287,7 +282,7 @@
       .nav-links a { padding:14px 6px; border-bottom:1px solid rgba(255,255,255,.15); font-size:.75rem; }
       .hero { min-height:auto; min-height:max(760px,calc(100svh - 70px)); }
       .hero::after { inset:10px; }
-      .hero-lines { top:58%; right:-19%; width:82vw; opacity:.42; }
+      .hero { background-position:48% center; }
       .hero-layout { display:block; padding-top:clamp(64px,9vh,100px); padding-bottom:110px; }
       .hero h1 { font-size:clamp(3.1rem,2.45rem + 6.6vw,5.1rem); }
       .hero-copyline { max-width:37ch; margin-top:20px; font-size:1.05rem; }
@@ -347,7 +342,6 @@
     }
     @media (prefers-reduced-motion:reduce) {
       *,*::before,*::after { scroll-behavior:auto!important; animation-duration:.01ms!important; animation-iteration-count:1!important; transition-duration:.01ms!important; }
-      .hero-lines path,.hero-lines circle:nth-of-type(n+3) { animation:none!important; stroke-dasharray:none; stroke-dashoffset:0; }
       .hero-copy,.hero-card,.podium-card,.reveal { opacity:1; transform:none; }
     }</style>
 </head>
@@ -372,13 +366,6 @@
 
   <main id="contenido">
     <section class="hero" id="inicio" aria-labelledby="hero-title">
-      <svg class="hero-lines" viewBox="0 0 500 500" aria-hidden="true">
-        <circle cx="250" cy="250" r="202" fill="none" stroke="#e5ece2" stroke-opacity=".23" stroke-width="1"/>
-        <circle cx="250" cy="250" r="171" fill="none" stroke="#e5ece2" stroke-opacity=".2" stroke-width="1"/>
-        <path pathLength="1" d="M250 34 278 126 370 64 330 157 458 250 330 278 392 370 278 330 250 458 222 330 108 392 170 278 42 250 170 222 108 108 222 170Z M250 94 269 188 345 155 312 231 406 250 312 269 345 345 269 312 250 406 231 312 155 345 188 269 94 250 188 231 155 155 231 188Z M250 34V94 M458 250H406 M250 458V406 M42 250H94 M108 108 155 155 M392 108 345 155 M392 392 345 345 M108 392 155 345"></path>
-        <circle cx="250" cy="250" r="15" fill="#e5ece2" fill-opacity=".88"/>
-        <circle cx="250" cy="250" r="5" fill="#0a442c"/>
-      </svg>
       <div class="wrap hero-layout">
         <div class="hero-copy">
           <div class="hero-kicker">XV edición · Andalucía</div>
