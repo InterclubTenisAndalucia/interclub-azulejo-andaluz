@@ -58,6 +58,8 @@
     .skip-link { position:absolute; z-index:100; top:10px; left:12px; padding:10px 14px; transform:translateY(-150%); color:var(--forest-deep); background:var(--porcelain); border:2px solid var(--forest); }
     .skip-link:focus { transform:none; }
     .site-header { position:sticky; z-index:30; top:0; color:var(--porcelain); background:rgba(7,55,33,.97); border-bottom:4px solid var(--tile-highlight); box-shadow:0 6px 20px rgba(3,38,24,.16); }
+    .reading-progress { position:absolute; z-index:2; right:0; bottom:-4px; left:0; height:4px; overflow:hidden; pointer-events:none; }
+    .reading-progress span { display:block; width:100%; height:100%; background:#a8c08f; transform:scaleX(0); transform-origin:left center; }
     .nav { min-height:78px; display:flex; align-items:center; justify-content:space-between; gap:24px; }
     .brand { display:inline-flex; align-items:center; gap:12px; flex:0 0 auto; text-decoration:none; }
     .brand-mark { width:62px; height:62px; flex:0 0 auto; display:block; color:transparent; background:#0a442c url("assets/interclub-logo.png") center/cover no-repeat; border:0; box-shadow:none; font-size:0; transform:none; }
@@ -66,6 +68,7 @@
     .nav-links { display:flex; align-items:center; gap:clamp(16px,2vw,30px); }
     .nav-links a { color:#f5f2e7; font-size:.7rem; font-weight:800; letter-spacing:.1em; text-decoration:none; text-transform:uppercase; transition:color .18s ease; }
     .nav-links a:hover { color:#e7ecdf; }
+    .nav-links a[aria-current="location"] { color:#e8eee1; text-decoration:underline; text-decoration-color:#a8c08f; text-decoration-thickness:2px; text-underline-offset:7px; }
     .nav-action { display:inline-flex; align-items:center; justify-content:center; min-height:44px; padding:0 17px; color:var(--forest-deep); background:#e5ecdf; border:1px solid #f5f2e7; font-size:.7rem; font-weight:800; letter-spacing:.07em; text-decoration:none; text-transform:uppercase; transition:transform .18s ease,background .18s ease; }
     .nav-action:hover { transform:translateY(-2px); background:#f5f2e7; }
     .menu-toggle { display:none; width:46px; height:46px; color:var(--porcelain); background:transparent; border:1px solid rgba(255,255,255,.55); font-size:1.25rem; cursor:pointer; }
@@ -240,6 +243,9 @@
     .flow-step h3 { margin:19px 0 7px; color:var(--forest-deep); font:750 var(--step-1)/1.18 var(--display); text-wrap:balance; }
     .flow-step p { max-width:48ch; margin:0; color:#617465; font-size:.9rem; }
     .backend-note { max-width:80ch; margin:26px 0 0; padding:16px 18px; color:#536b57; background:rgba(255,253,247,.86); border-left:4px solid var(--leaf); font-size:.86rem; line-height:1.55; }
+    .back-to-top { position:fixed; z-index:25; right:24px; bottom:24px; width:52px; height:52px; display:grid; place-items:center; color:var(--forest-deep); background:var(--porcelain); border:1px solid rgba(10,68,44,.3); box-shadow:0 8px 24px rgba(2,32,20,.22); font:700 1.45rem/1 var(--body); text-decoration:none; transition:transform .2s ease,background .2s ease; }
+    .back-to-top:hover { transform:translateY(-4px); background:#e8eee1; }
+    .back-to-top[hidden] { display:none; }
     footer { padding:30px 0; color:#e9eddc; background:var(--forest-deep); border-top:4px solid var(--tile-highlight); }
     .footer-row { display:flex; justify-content:space-between; align-items:center; gap:20px; }
     .footer-brand { color:#f8f6ec; font:800 .72rem var(--body); letter-spacing:.14em; text-transform:uppercase; }
@@ -285,6 +291,7 @@
     .flow { gap:12px; border:0; background:transparent; box-shadow:none; }
     .flow-step { border:1px solid rgba(10,68,44,.17); border-radius:3px; box-shadow:0 10px 26px rgba(10,68,44,.07); }
     .flow-step:nth-child(2) { background:linear-gradient(rgba(227,235,225,.94),rgba(227,235,225,.94)),url("assets/azulejo-andaluz.svg?v=3") center/230px repeat; }
+    .empty-state,.club-empty { border:1px solid rgba(10,68,44,.2); box-shadow:0 10px 24px rgba(10,68,44,.08); }
     @media (max-width:980px) {
       .nav-links { gap:14px; }
       .nav-links a,.nav-action { font-size:.62rem; }
@@ -306,6 +313,7 @@
       .nav-links { position:absolute; top:calc(100% + 4px); right:0; left:0; display:none; flex-direction:column; align-items:stretch; gap:0; padding:8px 17px 17px; background:var(--forest-deep); border-bottom:3px solid var(--tile-highlight); box-shadow:0 12px 20px rgba(2,32,20,.2); }
       .nav-links.is-open { display:flex; }
       .nav-links a { padding:14px 6px; border-bottom:1px solid rgba(255,255,255,.15); font-size:.75rem; }
+      .nav-links a[aria-current="location"] { padding-left:12px; border-left:2px solid #a8c08f; text-decoration:none; }
       .hero { min-height:auto; min-height:max(760px,calc(100svh - 70px)); }
       .hero::after { inset:10px; }
       .hero { background-position:48% center; }
@@ -354,6 +362,7 @@
       .flow-step { min-height:0; padding:20px; border-right:0; border-bottom:1px solid var(--line); }
       .footer-row { align-items:flex-start; flex-direction:column; }
       .footer-copy { text-align:left; }
+      .back-to-top { right:15px; bottom:15px; width:48px; height:48px; }
     }
     @media (max-width:380px) {
       .wrap { width:calc(100% - 26px); }
@@ -388,6 +397,7 @@
       <a class="nav-action" href="#clasificacion">Ver cómo va la tabla</a>
       <button class="menu-toggle" id="menu-toggle" type="button" aria-label="Abrir menú" aria-expanded="false" aria-controls="site-navigation">☰</button>
     </div>
+    <div class="reading-progress" aria-hidden="true"><span id="scroll-progress"></span></div>
   </header>
 
   <main id="contenido">
@@ -512,6 +522,8 @@
       </div>
     </section>
   </main>
+
+  <a class="back-to-top" id="back-to-top" href="#inicio" aria-label="Volver arriba" hidden>↑</a>
 
   <footer>
     <div class="wrap footer-row"><div class="footer-brand">Interclub Tenis Andalucía</div><div class="footer-copy">Propuesta visual · Datos y resultados de demostración · Escudos oficiales pendientes · Los resultados reales solo deberán publicarse tras su validación.</div></div>
@@ -682,7 +694,7 @@
       const totalParts = demoMatches.reduce(function(total,match) { return total + match.parts.length; },0);
       const singles = demoMatches.reduce(function(total,match) { return total + match.parts.filter(function(part) { return part.type.indexOf("Individual") === 0; }).length; },0);
       const doubles = totalParts-singles;
-      document.getElementById("sample-stats").innerHTML = "<div class=\"format-feature\"><strong>" + totalMatches + "</strong><span>Eliminatorias de muestra</span></div><div class=\"format-item\"><strong>" + totalParts + "</strong><span>Partidos interiores</span><small>En tres cruces ilustrativos</small></div><div class=\"format-item\"><strong>" + singles + "</strong><span>Individuales</span><small>Dos por eliminatoria</small></div><div class=\"format-item\"><strong>" + doubles + "</strong><span>Dobles</span><small>Uno por eliminatoria</small></div>";
+      document.getElementById("sample-stats").innerHTML = "<div class=\"format-feature\"><strong>" + totalMatches + "</strong><span>Eliminatorias de muestra</span></div><div class=\"format-item\"><strong>" + totalParts + "</strong><span>Partidos disputados</span><small>En cruces ilustrativos</small></div><div class=\"format-item\"><strong>" + singles + "</strong><span>Individuales</span><small>Dos por eliminatoria</small></div><div class=\"format-item\"><strong>" + doubles + "</strong><span>Dobles</span><small>Uno por eliminatoria</small></div>";
     }
 
     renderStandings();
@@ -694,6 +706,25 @@
 
     const menuToggle = document.getElementById("menu-toggle");
     const navigation = document.getElementById("site-navigation");
+    const scrollProgress = document.getElementById("scroll-progress");
+    const backToTop = document.getElementById("back-to-top");
+    let scrollUpdateQueued = false;
+    function updateScrollUI() {
+      const scrollable = Math.max(document.documentElement.scrollHeight - window.innerHeight,1);
+      scrollProgress.style.transform = "scaleX(" + Math.min(window.scrollY / scrollable,1) + ")";
+      backToTop.hidden = window.scrollY < 650;
+    }
+    window.addEventListener("scroll",function() {
+      if (scrollUpdateQueued) return;
+      scrollUpdateQueued = true;
+      window.requestAnimationFrame(function() {
+        updateScrollUI();
+        scrollUpdateQueued = false;
+      });
+    },{passive:true});
+    window.addEventListener("resize",updateScrollUI,{passive:true});
+    updateScrollUI();
+
     menuToggle.addEventListener("click",function() {
       const isOpen = navigation.classList.toggle("is-open");
       menuToggle.setAttribute("aria-expanded",String(isOpen));
@@ -708,6 +739,19 @@
         menuToggle.textContent = "☰";
       });
     });
+    if ("IntersectionObserver" in window) {
+      const navLinks = Array.from(navigation.querySelectorAll("a[href^='#']"));
+      const observedSections = navLinks.map(function(link) { return document.querySelector(link.getAttribute("href")); }).filter(Boolean);
+      const activeSectionObserver = new IntersectionObserver(function(entries) {
+        const activeEntry = entries.filter(function(entry) { return entry.isIntersecting; }).pop();
+        if (!activeEntry) return;
+        navLinks.forEach(function(link) {
+          if (link.getAttribute("href") === "#" + activeEntry.target.id) link.setAttribute("aria-current","location");
+          else link.removeAttribute("aria-current");
+        });
+      },{rootMargin:"-28% 0px -60% 0px",threshold:0});
+      observedSections.forEach(function(section) { activeSectionObserver.observe(section); });
+    }
     document.addEventListener("keydown",function(event) {
       if (event.key === "Escape" && navigation.classList.contains("is-open")) {
         navigation.classList.remove("is-open");
@@ -738,3 +782,11 @@
 
 
 
+warning: in the working copy of 'DESIGN.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'README.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'index.html', LF will be replaced by CRLF the next time Git touches it
+MM DESIGN.md
+MM README.md
+M  assets/azulejo-andaluz.svg
+MM index.html
+?? assets/interclub-court.jpg
