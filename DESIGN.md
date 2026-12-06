@@ -10,8 +10,8 @@
 
 ## Cerámica
 
-- Base de blanco cal cálido, con juntas visibles y patrón vectorial repetible.
-- Azul cobalto como color de competición; verde azulado, terracota y ocre como esmaltes de acento.
+- Base de blanco cal cálido, con juntas visibles y patrón vectorial repetible en verde bosque y marfil, fieles al logo del Interclub.
+- Verde bosque #0A442C como color principal; marfil y verde salvia para contraste y detalles.
 - Estrella de ocho puntas y roseta central dibujadas como recurso original para la página.
 - Paneles y franjas funcionan como piezas de azulejo; el patrón se mantiene suave detrás del texto para preservar contraste.
 
