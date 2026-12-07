@@ -440,7 +440,21 @@
       .club-card .club-card-heading h3 { font-size:1rem; }
       .club-card-footer { flex-direction:row; font-size:.64rem; }
     }
-    </style>
+    
+    /* Keep a green club's tile color when its detail opens */
+    .club-detail--green .club-detail-head {
+      color:#fffdf7;
+      background-color:var(--forest);
+      background-image:linear-gradient(rgba(10,68,44,.88),rgba(10,68,44,.88)),url("assets/azulejo-andaluz.svg?v=4");
+      background-size:auto,170px;
+      border-bottom-color:rgba(255,253,247,.34);
+    }
+    .club-detail--green .club-detail-head .section-kicker { color:#d5dfad; }
+    .club-detail--green .club-detail-head h2 { color:#fffdf7; }
+    .club-detail--green .club-detail-head p:last-child { color:rgba(255,253,247,.82); }
+    .club-detail--green .club-detail-head .crest { color:#fffdf7; }
+    .club-detail--green .club-detail-close { color:#fffdf7; background:rgba(255,253,247,.12); border-color:rgba(255,253,247,.34); }
+</style>
 </head>
 <body>
   <a class="skip-link" href="#contenido">Saltar al contenido</a>
@@ -778,7 +792,7 @@
     document.getElementById("round-filter").addEventListener("change",function(event) { renderMatches(event.target.value); });
     document.getElementById("club-search").addEventListener("input",function(event) { renderClubs(event.target.value); });
     const clubDetail=document.getElementById("club-detail");
-    document.getElementById("club-grid").addEventListener("click",function(event){const button=event.target.closest("[data-club-id]");if(!button)return;const club=clubs.find(function(item){return item.id===button.dataset.clubId});if(!club)return;document.getElementById("club-detail-content").innerHTML="<div class=\"club-detail-head\">"+crestMarkup(club)+"<div><p class=\"section-kicker\">Ficha del equipo</p><h2 id=\"club-detail-title\">"+club.name+"</h2><p>"+club.town+"</p></div></div><div class=\"club-detail-content-body\"><h3>Plantilla · "+(club.players?.length||0)+" integrantes</h3>"+(club.players?.length?"<ul class=\"club-detail-roster\">"+club.players.map(function(player){return "<li><strong>"+player.name+"</strong>"+(player.category?"<small>"+player.category+"</small>":"")+"</li>"}).join("")+"</ul>":"<p class=\"club-detail-note\">El club todavía no ha publicado integrantes en su plantilla.</p>")+"</div>";clubDetail.showModal()});
+    document.getElementById("club-grid").addEventListener("click",function(event){const button=event.target.closest("[data-club-id]");if(!button)return;const club=clubs.find(function(item){return item.id===button.dataset.clubId});if(!club)return;const cardIndex=clubs.findIndex(function(item){return item.name===club.name});clubDetail.classList.toggle("club-detail--green",cardIndex>=0&&cardIndex%2===1);document.getElementById("club-detail-content").innerHTML="<div class=\"club-detail-head\">"+crestMarkup(club)+"<div><p class=\"section-kicker\">Ficha del equipo</p><h2 id=\"club-detail-title\">"+club.name+"</h2><p>"+club.town+"</p></div></div><div class=\"club-detail-content-body\"><h3>Plantilla · "+(club.players?.length||0)+" integrantes</h3>"+(club.players?.length?"<ul class=\"club-detail-roster\">"+club.players.map(function(player){return "<li><strong>"+player.name+"</strong>"+(player.category?"<small>"+player.category+"</small>":"")+"</li>"}).join("")+"</ul>":"<p class=\"club-detail-note\">El club todavía no ha publicado integrantes en su plantilla.</p>")+"</div>";clubDetail.showModal()});
     document.getElementById("club-detail-close").addEventListener("click",function(){clubDetail.close()});
 
     async function loadOfficialCompetition() {
