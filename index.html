@@ -696,7 +696,8 @@
         const row = makeStandings().find(function(item) { return item.club.name === club.name; });
         const played = activeMatches.filter(function(match) { return match.home === club.name || match.away === club.name; }).length;
         const pointsLabel = row.points === 1 ? "1 punto" : row.points + " puntos";
-        return "<article class=\"club-card\"><div class=\"club-card-top\">" + crestMarkup(club) + (club.crest ? "" : "<span class=\"crest-pending\">Escudo oficial<br>pendiente</span>") + "</div><div><h3>" + club.name + "</h3><p>" + club.town + "</p></div><div class=\"club-card-footer\"><span>" + pointsLabel + (liveMode ? "" : " de muestra") + "</span><span>" + played + " " + (played === 1 ? "cruce" : "cruces") + (liveMode ? "" : " de muestra") + "</span></div></article>";
+        const roster=club.players?.length?"<div class=\"club-roster\"><strong>Plantilla</strong><ul>"+club.players.map(function(p){return "<li>"+p.name+(p.category?" <small>"+p.category+"</small>":"")+"</li>"}).join("")+"</ul></div>":"";
+        return "<article class=\"club-card\"><div class=\"club-card-top\">" + crestMarkup(club) + (club.crest ? "" : "<span class=\"crest-pending\">Escudo oficial<br>pendiente</span>") + "</div><div><h3>" + club.name + "</h3><p>" + club.town + "</p>"+roster+"</div><div class=\"club-card-footer\"><span>" + pointsLabel + (liveMode ? "" : " de muestra") + "</span><span>" + played + " " + (played === 1 ? "cruce" : "cruces") + (liveMode ? "" : " de muestra") + "</span></div></article>";
       }).join("");
     }
 
@@ -720,12 +721,15 @@
       if (!config?.url || !config?.publishableKey || config.publishableKey.includes("PENDING")) return;
       const {createClient} = await import("https://esm.sh/@supabase/supabase-js@2");
       const db = createClient(config.url,config.publishableKey);
-      const [clubResult,seasonResult] = await Promise.all([
+      const [clubResult,seasonResult,rosterResult] = await Promise.all([
         db.from("clubs").select("id,name,municipality,province,short_code,crest_url").eq("is_active",true).order("name"),
-        db.from("seasons").select("id,name,is_current").eq("is_current",true).maybeSingle()
+        db.from("seasons").select("id,name,is_current").eq("is_current",true).maybeSingle(),
+        db.from("club_players").select("club_id,name,category").eq("is_active",true).order("name")
       ]);
       if (clubResult.error) throw clubResult.error;
-      clubs = (clubResult.data||[]).map(c=>({id:c.id,name:escapeHTML(c.name),town:escapeHTML(c.municipality+" · "+c.province),code:escapeHTML(c.short_code),crest:safeCrestURL(c.crest_url)}));
+      if (rosterResult.error) throw rosterResult.error;
+      const rosterByClub=new Map();(rosterResult.data||[]).forEach(p=>{if(!rosterByClub.has(p.club_id))rosterByClub.set(p.club_id,[]);rosterByClub.get(p.club_id).push({name:escapeHTML(p.name),category:p.category?escapeHTML(p.category):null})});
+      clubs = (clubResult.data||[]).map(c=>({id:c.id,name:escapeHTML(c.name),town:escapeHTML(c.municipality+" · "+c.province),code:escapeHTML(c.short_code),crest:safeCrestURL(c.crest_url),players:rosterByClub.get(c.id)||[]}));
       let rawFixtures=[];
       if (seasonResult.data) {
         document.querySelector(".hero-kicker").textContent=seasonResult.data.name+" · Andalucía";
