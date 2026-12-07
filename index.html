@@ -757,7 +757,21 @@
     }
     function escapeHTML(value){return String(value??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
     function safeCrestURL(value){try{const u=new URL(value);return u.protocol==="https:"&&u.hostname==="jvqgvdwbbqfoxmhxubkz.supabase.co"&&u.pathname.startsWith("/storage/v1/object/public/club-crests/")?escapeHTML(u.href):null}catch{return null}}
-    loadOfficialCompetition().catch(error=>{console.error("No se pudieron cargar los datos oficiales",error);const n=document.getElementById("backend-note");n.innerHTML="<strong>Conexión no disponible:</strong> se muestran datos de demostración hasta restablecer la base de datos."});
+    const demoPreview=new URLSearchParams(location.search).get("demo")==="1";
+    if(demoPreview){
+      document.querySelector(".hero-kicker").textContent="Vista de muestra · Andalucía";
+      document.querySelector(".demo-strip").textContent="DEMO · EQUIPOS Y RESULTADOS FICTICIOS · NO OFICIALES";
+      document.querySelector(".standings-title p").textContent="Clasificación calculada con resultados de ejemplo";
+      document.querySelector(".standings-stamp").textContent="Muestra · No oficial";
+      document.getElementById("match-copy").textContent="Explora cruces de demostración con sus tres partidos, jugadores y marcadores por sets.";
+      document.getElementById("stats-copy").textContent="Estadísticas ilustrativas para enseñar cómo se presentará la competición.";
+      document.getElementById("backend-note").innerHTML="<strong>Web de muestra:</strong> clubes, cruces y resultados ficticios para enseñar el funcionamiento. No son datos oficiales.";
+      document.getElementById("footer-copy").textContent="Versión de demostración · Equipos y resultados ficticios · Datos oficiales en la web principal.";
+      const accessLink=document.querySelector('.nav-links a[href="admin.html"]');if(accessLink)accessLink.hidden=true;
+      liveMode=false;activeMatches=demoMatches;renderStandings();renderMatches("all");renderClubs("");renderSampleStats();
+    }else{
+      loadOfficialCompetition().catch(error=>{console.error("No se pudieron cargar los datos oficiales",error);const n=document.getElementById("backend-note");n.innerHTML="<strong>Conexión no disponible:</strong> se muestran datos de demostración hasta restablecer la base de datos."});
+    }
 
     const menuToggle = document.getElementById("menu-toggle");
     const navigation = document.getElementById("site-navigation");
