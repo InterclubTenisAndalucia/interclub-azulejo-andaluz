@@ -679,7 +679,7 @@
       return name.split(/\s+/).filter(Boolean).slice(0,2).map(function(word) { return word[0]; }).join("").toUpperCase();
     }
     function crestMarkup(club) {
-      return club.crest ? '<span class="crest has-image"><img src="'+club.crest+'" alt="" loading="lazy"></span>' : '<span class="crest" aria-label="Escudo pendiente">'+club.code+'</span>';
+      return club.crest ? '<span class="crest has-image"><img src="'+club.crest+'" alt="" loading="lazy"></span>' : '';
     }
 
     function renderPart(part,index,match) {
@@ -718,7 +718,7 @@
         const played = activeMatches.filter(function(match) { return match.home === club.name || match.away === club.name; }).length;
         const pointsLabel = row.points === 1 ? "1 punto" : row.points + " puntos";
         const roster=club.players?.length?"<div class=\"club-roster\"><strong>Plantilla</strong><ul>"+club.players.map(function(p){return "<li>"+p.name+(p.category?" <small>"+p.category+"</small>":"")+"</li>"}).join("")+"</ul></div>":"";
-        return "<article class=\"club-card\"><button class=\"club-card-button\" data-club-id=\""+escapeHTML(club.id||"")+"\" aria-label=\"Abrir ficha de "+club.name+"\"><div class=\"club-card-top\">" + crestMarkup(club) + (club.crest ? "" : "<span class=\"crest-pending\">Escudo oficial<br>pendiente</span>") + "</div><div><h3>" + club.name + "</h3><p>" + club.town + "</p>"+roster+"</div><div class=\"club-card-footer\"><span>" + pointsLabel + (liveMode ? "" : " de muestra") + "</span><span>" + played + " " + (played === 1 ? "cruce" : "cruces") + (liveMode ? "" : " de muestra") + "</span></div><span class=\"club-open-hint\">Ver ficha completa →</span></button></article>";
+        return "<article class=\"club-card\"><button class=\"club-card-button\" data-club-id=\""+escapeHTML(club.id||"")+"\" aria-label=\"Abrir ficha de "+club.name+"\"><div class=\"club-card-top\">" + crestMarkup(club) + "</div><div><h3>" + club.name + "</h3><p>" + club.town + "</p>"+roster+"</div><div class=\"club-card-footer\"><span>" + pointsLabel + (liveMode ? "" : " de muestra") + "</span><span>" + played + " " + (played === 1 ? "cruce" : "cruces") + (liveMode ? "" : " de muestra") + "</span></div><span class=\"club-open-hint\">Ver ficha completa →</span></button></article>";
       }).join("");
     }
 
