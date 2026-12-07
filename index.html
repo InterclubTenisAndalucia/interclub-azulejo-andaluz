@@ -402,7 +402,7 @@
       *,*::before,*::after { scroll-behavior:auto!important; animation-duration:.01ms!important; animation-iteration-count:1!important; transition-duration:.01ms!important; }
       .hero-copy,.hero-card,.podium-card,.reveal { opacity:1; transform:none; }
     }
-    /* Club cards: azulejo andaluz with the crest beside the team name */
+    /* Club cards: alternating green and white azulejo cards; rosters stay in the detail view */
     .club-grid { gap:14px; }
     .club-card {
       min-height:214px;
@@ -427,15 +427,24 @@
     .club-card-heading p { margin:0; font-size:.78rem; }
     .club-card-heading .crest { width:46px; height:50px; }
     .club-card-heading .crest.has-image { flex:0 0 46px; width:46px; height:50px; }
-    .club-card-body,.club-card-footer,.club-open-hint { position:relative; z-index:1; }
-    .club-card-body { margin-top:8px; }
+    .club-card:nth-child(odd) { color:var(--forest); background-color:#fffdf7; background-image:linear-gradient(rgba(255,253,247,.78),rgba(255,253,247,.78)),url("assets/azulejo-andaluz.svg?v=4"); border-color:rgba(10,68,44,.22); }
+    .club-card:nth-child(odd) .club-card-heading h3 { color:var(--forest-deep); }
+    .club-card:nth-child(odd) .club-card-heading p { color:#697a6b; }
+    .club-card:nth-child(odd) .club-card-footer { color:var(--forest); border-top-color:var(--line); }
+    .club-card:nth-child(even) { color:#fffdf7; background-color:var(--forest); background-image:linear-gradient(rgba(10,68,44,.88),rgba(10,68,44,.88)),url("assets/azulejo-andaluz.svg?v=4"); border-color:rgba(255,253,247,.28); box-shadow:0 9px 24px rgba(10,68,44,.14),inset 0 0 0 3px rgba(255,253,247,.06); }
+    .club-card:nth-child(even) .club-card-heading h3 { color:#fffdf7; }
+    .club-card:nth-child(even) .club-card-heading p { color:rgba(255,253,247,.76); }
+    .club-card:nth-child(even) .club-card-footer { color:#fffdf7; border-top-color:rgba(255,253,247,.34); }
+    .club-card:nth-child(even) .club-open-hint { color:#d5dfad; }
+    .club-card:nth-child(even):hover { background-color:var(--forest); background-image:linear-gradient(rgba(10,68,44,.82),rgba(10,68,44,.82)),url("assets/azulejo-andaluz.svg?v=4"); }
+    .club-card-heading,.club-card-footer,.club-open-hint { position:relative; z-index:1; }
     @media(max-width:520px) {
       .club-grid { grid-template-columns:1fr; gap:12px; }
       .club-card { min-height:180px; padding:17px; }
       .club-card .club-card-heading h3 { font-size:1rem; }
       .club-card-footer { flex-direction:row; font-size:.64rem; }
     }
-</style>
+    </style>
 </head>
 <body>
   <a class="skip-link" href="#contenido">Saltar al contenido</a>
@@ -752,8 +761,7 @@
         const row = makeStandings().find(function(item) { return item.club.name === club.name; });
         const played = activeMatches.filter(function(match) { return match.home === club.name || match.away === club.name; }).length;
         const pointsLabel = row.points === 1 ? "1 punto" : row.points + " puntos";
-        const roster=club.players?.length?"<div class=\"club-roster\"><strong>Plantilla</strong><ul>"+club.players.map(function(p){return "<li>"+p.name+(p.category?" <small>"+p.category+"</small>":"")+"</li>"}).join("")+"</ul></div>":"";
-        return "<article class=\"club-card\"><button class=\"club-card-button\" data-club-id=\""+escapeHTML(club.id||"")+"\" aria-label=\"Abrir ficha de "+club.name+"\"><div class=\"club-card-heading\">"+crestMarkup(club)+"<div class=\"club-card-heading-copy\"><h3>"+club.name+"</h3><p>"+club.town+"</p></div></div><div class=\"club-card-body\">"+roster+"</div><div class=\"club-card-footer\"><span>" + pointsLabel + (liveMode ? "" : " de muestra") + "</span><span>" + played + " " + (played === 1 ? "cruce" : "cruces") + (liveMode ? "" : " de muestra") + "</span></div><span class=\"club-open-hint\">Ver ficha completa →</span></button></article>";
+        return "<article class=\"club-card\"><button class=\"club-card-button\" data-club-id=\""+escapeHTML(club.id||"")+"\" aria-label=\"Abrir ficha de "+club.name+"\"><div class=\"club-card-heading\">"+crestMarkup(club)+"<div class=\"club-card-heading-copy\"><h3>"+club.name+"</h3><p>"+club.town+"</p></div></div><div class=\"club-card-footer\"><span>" + pointsLabel + (liveMode ? "" : " de muestra") + "</span><span>" + played + " " + (played === 1 ? "cruce" : "cruces") + (liveMode ? "" : " de muestra") + "</span></div><span class=\"club-open-hint\">Ver ficha completa →</span></button></article>";
       }).join("");
     }
 
