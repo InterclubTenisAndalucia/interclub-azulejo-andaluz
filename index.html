@@ -469,6 +469,7 @@
     .hero { background-size:cover,cover; animation:court-breathe 34s ease-in-out infinite alternate; }
     .hero::after { animation:frame-glow 7s ease-in-out infinite alternate; }
     .paper-section,.standings-section,.clubs-section,.stats-section,.governance { isolation:isolate; }
+    .paper-section,.standings-section,.clubs-section,.stats-section,.governance { overflow-x:clip; }
     .paper-section::before,.standings-section::before,.clubs-section::before,.stats-section::before,.governance::before {
       content:""; position:absolute; z-index:-1; inset:0; pointer-events:none; opacity:.13;
       background:url("assets/azulejo-andaluz.svg?v=5") repeat; background-size:280px 280px;
