@@ -1,9 +1,10 @@
 -- Player profiles and public portrait storage for Interclub Tenis Andalucía
--- Run once in the Supabase SQL Editor. Safe to re-run.
+-- Run once in Supabase SQL Editor; safe to re-run.
 
 alter table public.club_players
   add column if not exists bio text,
-  add column if not exists photo_url text;
+  add column if not exists photo_url text,
+  add column if not exists is_federated boolean;
 
 do $$
 begin
@@ -57,3 +58,33 @@ create policy player_photos_member_delete
     bucket_id = 'player-photos'
     and public.is_club_member(((storage.foldername(name))[1])::uuid)
   );
+
+-- Birth dates are private club data; they are not selected by the public website.
+create table if not exists public.club_player_private (
+  player_id uuid primary key references public.club_players(id) on delete cascade,
+  birth_date date
+);
+alter table public.club_player_private enable row level security;
+revoke all on table public.club_player_private from anon, public;
+grant select, insert, update, delete on table public.club_player_private to authenticated;
+
+drop policy if exists club_player_private_member_select on public.club_player_private;
+create policy club_player_private_member_select
+  on public.club_player_private for select to authenticated
+  using (exists (select 1 from public.club_players p where p.id = player_id and public.is_club_member(p.club_id)));
+
+drop policy if exists club_player_private_member_insert on public.club_player_private;
+create policy club_player_private_member_insert
+  on public.club_player_private for insert to authenticated
+  with check (exists (select 1 from public.club_players p where p.id = player_id and public.is_club_member(p.club_id)));
+
+drop policy if exists club_player_private_member_update on public.club_player_private;
+create policy club_player_private_member_update
+  on public.club_player_private for update to authenticated
+  using (exists (select 1 from public.club_players p where p.id = player_id and public.is_club_member(p.club_id)))
+  with check (exists (select 1 from public.club_players p where p.id = player_id and public.is_club_member(p.club_id)));
+
+drop policy if exists club_player_private_member_delete on public.club_player_private;
+create policy club_player_private_member_delete
+  on public.club_player_private for delete to authenticated
+  using (exists (select 1 from public.club_players p where p.id = player_id and public.is_club_member(p.club_id)));
