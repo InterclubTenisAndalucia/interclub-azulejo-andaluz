@@ -454,7 +454,80 @@
     .club-detail--green .club-detail-head p:last-child { color:rgba(255,253,247,.82); }
     .club-detail--green .club-detail-head .crest { color:#fffdf7; }
     .club-detail--green .club-detail-close { color:#fffdf7; background:rgba(255,253,247,.12); border-color:rgba(255,253,247,.34); }
-</style>
+
+    /* Movimiento y cerámica: una capa sutil que acompaña a toda la competición */
+    .site-header { transition:box-shadow .3s ease,background-color .3s ease; }
+    .reading-progress span { will-change:transform; }
+    .brand-mark { transition:transform .35s cubic-bezier(.2,.7,.2,1),filter .35s ease; }
+    .brand:hover .brand-mark { transform:rotate(-5deg) scale(1.06); filter:drop-shadow(0 5px 8px rgba(0,0,0,.24)); }
+    .nav-links a { position:relative; }
+    .nav-links a::after { content:""; position:absolute; right:0; bottom:-5px; left:0; height:1px; background:#d5dfad; transform:scaleX(0); transform-origin:left; transition:transform .28s cubic-bezier(.2,.7,.2,1); }
+    .nav-links a:hover::after,.nav-links a:focus-visible::after { transform:scaleX(1); }
+    .button,.nav-action,.menu-toggle,.club-detail-close,.search-field,.match-toolbar select { transition:transform .24s cubic-bezier(.2,.7,.2,1),box-shadow .24s ease,background-color .24s ease,border-color .24s ease; }
+    .button:hover,.nav-action:hover { transform:translateY(-2px); }
+    .button:active,.nav-action:active { transform:translateY(0) scale(.98); }
+    .hero { background-size:cover,cover; animation:court-breathe 34s ease-in-out infinite alternate; }
+    .hero::after { animation:frame-glow 7s ease-in-out infinite alternate; }
+    .paper-section,.standings-section,.clubs-section,.stats-section,.governance { isolation:isolate; }
+    .paper-section::before,.standings-section::before,.clubs-section::before,.stats-section::before,.governance::before {
+      content:""; position:absolute; z-index:-1; inset:0; pointer-events:none; opacity:.13;
+      background:url("assets/azulejo-andaluz.svg?v=5") repeat; background-size:280px 280px;
+      mask-image:linear-gradient(115deg,rgba(0,0,0,.72),transparent 76%);
+      transform:scale(1.03); animation:tile-breathe 52s ease-in-out infinite alternate;
+    }
+    .matches-section::before { content:""; position:absolute; inset:-3%; pointer-events:none; opacity:.2; background:url("assets/azulejo-andaluz.svg?v=5") repeat; background-size:310px; mix-blend-mode:screen; animation:tile-breathe 58s ease-in-out infinite alternate-reverse; }
+    .matches-section>.wrap { position:relative; z-index:1; }
+    .identity::before { animation:tile-breathe 48s ease-in-out infinite alternate; }
+    .format-feature,.format-item,.podium-card,.table-shell,.match-card,.flow-step { transition:transform .32s cubic-bezier(.2,.7,.2,1),box-shadow .32s ease,border-color .32s ease,background-color .32s ease; }
+    .format-feature:hover,.format-item:hover,.flow-step:hover { border-color:rgba(10,68,44,.4); box-shadow:0 18px 34px rgba(10,68,44,.13); }
+    .podium-card:hover { box-shadow:0 18px 38px rgba(10,68,44,.16); }
+    .table-shell:focus-within { box-shadow:0 16px 38px rgba(10,68,44,.15); }
+    .standings-table tbody tr { transition:background-color .2s ease,transform .2s ease; }
+    .standings-table tbody tr:hover { background:#e8eee1; }
+    .club-card { transform-origin:center bottom; }
+    .club-card::after {
+      content:""; position:absolute; z-index:0; top:-28px; right:-28px; width:140px; height:140px; pointer-events:none;
+      opacity:.14; background:url("assets/azulejo-andaluz.svg?v=5") center/contain no-repeat;
+      mask-image:radial-gradient(circle,black 12%,transparent 73%); transition:transform .6s cubic-bezier(.2,.7,.2,1),opacity .4s ease;
+      animation:rosette-turn 38s linear infinite;
+    }
+    .club-card:hover::after { opacity:.25; transform:scale(1.12); }
+    .club-card--green::after { opacity:.23; }
+    .club-card-button { position:relative; z-index:1; }
+    .club-card .crest img,.podium-team .crest img,.team-side .crest img { transition:transform .35s cubic-bezier(.2,.7,.2,1),filter .35s ease; }
+    .club-card:hover .crest img,.podium-card:hover .crest img { transform:rotate(-4deg) scale(1.08); filter:drop-shadow(0 4px 5px rgba(0,0,0,.14)); }
+    .club-card-footer,.match-meta { transition:border-color .28s ease,color .28s ease; }
+    .match-summary { transition:background-color .25s ease; }
+    .match-card:hover .match-summary { background:#f7f5ec; }
+    .match-card[open] { border-color:rgba(220,231,216,.75); }
+    .club-detail[open] { animation:detail-enter .38s cubic-bezier(.2,.7,.2,1) both; }
+    .club-detail[open]::backdrop { animation:backdrop-enter .3s ease both; }
+    .club-detail-close:hover { transform:rotate(90deg); }
+    .search-field:focus-within { transform:translateY(-2px); box-shadow:0 10px 24px rgba(10,68,44,.12); }
+    .back-to-top { animation:button-arrive .3s cubic-bezier(.2,.7,.2,1) both; }
+    footer { position:relative; overflow:hidden; }
+    footer::before { content:""; position:absolute; inset:0; pointer-events:none; opacity:.14; background:url("assets/azulejo-andaluz.svg?v=5") repeat; background-size:190px; mask-image:linear-gradient(90deg,black,transparent 70%); }
+    footer .wrap { position:relative; }
+    @keyframes court-breathe { from { background-position:50% 50%; } to { background-position:52% 48%; } }
+    @keyframes frame-glow { from { border-color:rgba(230,239,226,.28); } to { border-color:rgba(230,239,226,.62); } }
+    @keyframes tile-breathe { from { transform:scale(1.03) rotate(-1deg); } to { transform:scale(1.09) rotate(1deg); } }
+    @keyframes rosette-turn { to { rotate:360deg; } }
+    @keyframes detail-enter { from { opacity:0; transform:translateY(18px) scale(.985); } to { opacity:1; transform:translateY(0) scale(1); } }
+    @keyframes backdrop-enter { from { opacity:0; } to { opacity:1; } }
+    @keyframes button-arrive { from { opacity:0; transform:translateY(8px) scale(.94); } to { opacity:1; transform:translateY(0) scale(1); } }
+    @media (max-width:740px) {
+      .nav-links.is-open a { animation:nav-item-in .3s cubic-bezier(.2,.7,.2,1) both; }
+      .nav-links.is-open a:nth-child(2) { animation-delay:.04s; }
+      .nav-links.is-open a:nth-child(3) { animation-delay:.08s; }
+      .nav-links.is-open a:nth-child(4) { animation-delay:.12s; }
+    }
+    @keyframes nav-item-in { from { opacity:0; transform:translateX(-8px); } to { opacity:1; transform:translateX(0); } }
+    @media (prefers-reduced-motion:reduce) {
+      .hero,.hero::after,.paper-section::before,.standings-section::before,.clubs-section::before,.stats-section::before,.governance::before,.matches-section::before,.identity::before,.club-card::after { animation:none!important; }
+      .club-card::after { rotate:0deg; }
+    }
+
+  </style>
 </head>
 <body>
   <a class="skip-link" href="#contenido">Saltar al contenido</a>
