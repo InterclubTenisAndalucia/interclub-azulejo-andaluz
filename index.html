@@ -228,16 +228,24 @@
     .club-card-footer { display:flex; justify-content:space-between; gap:8px; margin-top:20px; padding-top:11px; color:var(--forest); border-top:1px solid var(--line); font-size:.64rem; font-weight:800; }
     .club-card-button { width:100%; height:100%; display:flex; flex-direction:column; align-items:stretch; justify-content:space-between; padding:0; color:inherit; background:transparent; border:0; font:inherit; text-align:left; cursor:pointer; }
     .club-open-hint { display:block; margin-top:12px; color:var(--leaf); font-size:.68rem; font-weight:800; letter-spacing:.08em; text-transform:uppercase; }
-    .club-detail { width:min(620px,calc(100% - 28px)); max-height:min(82vh,760px); padding:0; color:var(--ink); background:var(--ivory); border:1px solid var(--line); box-shadow:0 28px 90px rgba(0,0,0,.32); }
-    .club-detail::backdrop { background:rgba(5,31,20,.72); backdrop-filter:blur(4px); }
-    .club-detail-inner { padding:clamp(22px,5vw,42px); }
-    .club-detail-close { float:right; width:42px; height:42px; color:var(--forest); background:#e8eee1; border:1px solid var(--line); font-size:1.4rem; }
-    .club-detail-head { display:flex; align-items:center; gap:16px; padding-right:52px; }
-    .club-detail-head h2 { margin:0; color:var(--forest); font:750 clamp(1.7rem,5vw,2.6rem)/1.04 var(--display); }
-    .club-detail-head p { margin:5px 0 0; color:#697a6b; }
-    .club-detail-roster { margin:24px 0 0; padding:0; list-style:none; border-top:1px solid var(--line); }
-    .club-detail-roster li { display:flex; justify-content:space-between; gap:14px; padding:12px 0; border-bottom:1px solid var(--line); }
-    .club-detail-roster small { color:#697a6b; }
+    .club-detail { width:min(620px,calc(100% - 28px)); max-height:min(82vh,760px); padding:0; overflow:auto; color:#183d2b; background:#fffdf7!important; opacity:1; border:1px solid #d5dfd1; box-shadow:0 28px 90px rgba(0,0,0,.38); }
+    .club-detail::backdrop { background:rgba(3,29,18,.78); backdrop-filter:blur(2px); }
+    .club-detail-inner { position:relative; isolation:isolate; padding:0 0 30px; background:#fffdf7; }
+    .club-detail-close { position:absolute; z-index:2; top:18px; right:18px; width:44px; height:44px; color:#fffdf7; background:rgba(255,255,255,.12); border:1px solid rgba(255,255,255,.55); font-size:1.5rem; }
+    .club-detail-head { min-height:178px; display:flex; align-items:center; gap:20px; padding:34px 78px 30px 38px; color:#fffdf7; background:#0a442c; border-bottom:5px double #dce7d8; }
+    .club-detail-head .crest { flex:0 0 78px; width:78px; height:78px; display:grid; place-items:center; color:#0a442c; background:#fffdf7; border:2px solid #dce7d8; font-size:.8rem; }
+    .club-detail-head .crest.has-image img { width:100%; height:100%; object-fit:contain; }
+    .club-detail-head .section-kicker { margin:0 0 8px; color:#dce7d8; font-size:.68rem; font-weight:800; letter-spacing:.16em; text-transform:uppercase; }
+    .club-detail-head h2 { margin:0; color:#fffdf7; font:750 clamp(1.65rem,5vw,2.5rem)/1.04 var(--display); }
+    .club-detail-head p:last-child { margin:8px 0 0; color:#e4ebdf; font-size:.88rem; }
+    .club-detail-content-body { padding:26px clamp(22px,5vw,38px) 0; }
+    .club-detail-content-body h3 { margin:0 0 12px; color:#0a442c; font:750 1.3rem/1.2 var(--display); }
+    .club-detail-note { margin:0; padding:16px; color:#405c48; background:#f0f3eb; border-left:3px solid #47734e; }
+    .club-detail-roster { margin:0; padding:0; list-style:none; border-top:1px solid #dce4d9; }
+    .club-detail-roster li { display:flex; align-items:center; justify-content:space-between; gap:14px; padding:14px 12px; color:#183d2b; background:#fff; border-bottom:1px solid #dce4d9; }
+    .club-detail-roster li:nth-child(even) { background:#f5f4ec; }
+    .club-detail-roster small { padding:4px 8px; color:#365d40; background:#e7eee2; font-size:.72rem; font-weight:700; }
+    @media(max-width:520px){.club-detail-head{min-height:150px;padding:26px 68px 24px 22px;gap:14px}.club-detail-head .crest{flex-basis:60px;width:60px;height:60px}.club-detail-close{top:12px;right:12px;width:38px;height:38px}}
     .club-empty { grid-column:1/-1; padding:24px; color:var(--forest-deep); background:var(--porcelain); }
     .stats-section { border-top:1px solid var(--line); }
     .stats-scoreboard { background:var(--porcelain); }
@@ -729,7 +737,7 @@
     document.getElementById("round-filter").addEventListener("change",function(event) { renderMatches(event.target.value); });
     document.getElementById("club-search").addEventListener("input",function(event) { renderClubs(event.target.value); });
     const clubDetail=document.getElementById("club-detail");
-    document.getElementById("club-grid").addEventListener("click",function(event){const button=event.target.closest("[data-club-id]");if(!button)return;const club=clubs.find(function(item){return item.id===button.dataset.clubId});if(!club)return;document.getElementById("club-detail-content").innerHTML="<div class=\"club-detail-head\">"+crestMarkup(club)+"<div><p class=\"section-kicker\">Ficha del equipo</p><h2 id=\"club-detail-title\">"+club.name+"</h2><p>"+club.town+"</p></div></div><h3 style=\"margin:26px 0 8px;color:var(--forest)\">Plantilla · "+(club.players?.length||0)+" integrantes</h3>"+(club.players?.length?"<ul class=\"club-detail-roster\">"+club.players.map(function(player){return "<li><strong>"+player.name+"</strong>"+(player.category?"<small>"+player.category+"</small>":"")+"</li>"}).join("")+"</ul>":"<p class=\"section-copy\">El club todavía no ha publicado integrantes en su plantilla.</p>");clubDetail.showModal()});
+    document.getElementById("club-grid").addEventListener("click",function(event){const button=event.target.closest("[data-club-id]");if(!button)return;const club=clubs.find(function(item){return item.id===button.dataset.clubId});if(!club)return;document.getElementById("club-detail-content").innerHTML="<div class=\"club-detail-head\">"+crestMarkup(club)+"<div><p class=\"section-kicker\">Ficha del equipo</p><h2 id=\"club-detail-title\">"+club.name+"</h2><p>"+club.town+"</p></div></div><div class=\"club-detail-content-body\"><h3>Plantilla · "+(club.players?.length||0)+" integrantes</h3>"+(club.players?.length?"<ul class=\"club-detail-roster\">"+club.players.map(function(player){return "<li><strong>"+player.name+"</strong>"+(player.category?"<small>"+player.category+"</small>":"")+"</li>"}).join("")+"</ul>":"<p class=\"club-detail-note\">El club todavía no ha publicado integrantes en su plantilla.</p>")+"</div>";clubDetail.showModal()});
     document.getElementById("club-detail-close").addEventListener("click",function(){clubDetail.close()});
 
     async function loadOfficialCompetition() {
