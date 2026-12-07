@@ -470,7 +470,7 @@
       <div class="wrap">
         <div class="section-top">
           <div><p class="section-kicker">El marcador completo</p><h2 class="section-title" id="matches-heading">Tres partidos.<br><em>Una eliminatoria.</em></h2></div>
-          <p class="section-copy">Abre un cruce para ver cada individual, el dobles, los jugadores de ejemplo y los sets. El marcador global se calcula con las tres victorias.</p>
+          <p class="section-copy" id="match-copy">Abre un cruce para ver cada individual, el dobles, los jugadores de ejemplo y los sets. El marcador global se calcula con las tres victorias.</p>
         </div>
         <div class="match-toolbar"><label for="round-filter">Ver jornada</label><select id="round-filter"><option value="all">Todas las jornadas</option><option value="1">Jornada 01 · ejemplo</option></select></div>
         <div class="match-list reveal reveal-group" id="match-list"></div>
@@ -661,7 +661,7 @@
       const homeWon = result.winner === "home";
       const setLine = part.sets.map(function(set) { return set[0] + "–" + set[1]; }).join(" · ");
       const winnerName = homeWon ? match.home : match.away;
-      return "<article class=\"part-card\"><div class=\"part-label\"><span>0" + (index+1) + " / " + part.type + "</span><span>Mejor de 3 sets</span></div><div class=\"part-player\"><span>" + part.players[0] + "</span><strong>" + result.home + "</strong></div><div class=\"part-player\"><span>" + part.players[1] + "</span><strong>" + result.away + "</strong></div><div class=\"part-sets\">Sets: " + setLine + "</div><div class=\"part-winner\">Punto de ejemplo: " + winnerName + "</div></article>";
+      return "<article class=\"part-card\"><div class=\"part-label\"><span>0" + (index+1) + " / " + part.type + "</span><span>Mejor de 3 sets</span></div><div class=\"part-player\"><span>" + part.players[0] + "</span><strong>" + result.home + "</strong></div><div class=\"part-player\"><span>" + part.players[1] + "</span><strong>" + result.away + "</strong></div><div class=\"part-sets\">Sets: " + setLine + "</div><div class=\"part-winner\">" + (liveMode ? "Punto para: " : "Punto de ejemplo: ") + winnerName + "</div></article>";
     }
 
     function renderMatches(round) {
@@ -700,7 +700,7 @@
       const totalParts = activeMatches.reduce(function(total,match) { return total + match.parts.length; },0);
       const singles = activeMatches.reduce(function(total,match) { return total + match.parts.filter(function(part) { return part.type.indexOf("Individual") === 0; }).length; },0);
       const doubles = totalParts-singles;
-      document.getElementById("sample-stats").innerHTML = "<div class=\"format-feature\"><strong>" + totalMatches + "</strong><span>Eliminatorias de muestra</span></div><div class=\"format-item\"><strong>" + totalParts + "</strong><span>Partidos disputados</span><small>En cruces ilustrativos</small></div><div class=\"format-item\"><strong>" + singles + "</strong><span>Individuales</span><small>Dos por eliminatoria</small></div><div class=\"format-item\"><strong>" + doubles + "</strong><span>Dobles</span><small>Uno por eliminatoria</small></div>";
+      document.getElementById("sample-stats").innerHTML = "<div class=\"format-feature\"><strong>" + totalMatches + "</strong><span>Eliminatorias " + (liveMode ? "validadas" : "de muestra") + "</span></div><div class=\"format-item\"><strong>" + totalParts + "</strong><span>Partidos disputados</span><small>" + (liveMode ? "Resultados oficiales" : "En cruces ilustrativos") + "</small></div><div class=\"format-item\"><strong>" + singles + "</strong><span>Individuales</span><small>Dos por eliminatoria</small></div><div class=\"format-item\"><strong>" + doubles + "</strong><span>Dobles</span><small>Uno por eliminatoria</small></div>";
     }
 
     renderStandings();
@@ -744,6 +744,8 @@
       document.querySelector(".standings-title p").textContent="Clasificación actualizada con resultados validados";
       document.querySelector(".standings-stamp").textContent=seasonResult.data?.name||"Temporada pendiente";
       document.getElementById("stats-copy").textContent="Estadísticas calculadas únicamente con eliminatorias oficiales validadas por la organización.";
+      document.getElementById("match-copy").textContent="Abre un cruce para ver sus tres partidos, las parejas y los marcadores por sets registrados en el acta validada.";
+      document.getElementById("standings-podium").setAttribute("aria-label","Tres primeras posiciones oficiales");
       document.getElementById("backend-note").innerHTML="<strong>Área oficial activa:</strong> los clubes envían sus actas desde Acceso de clubes. La organización las revisa antes de publicar resultados.";
       document.getElementById("footer-copy").textContent="Calendario oficial · Resultados publicados tras validación de la organización.";
       renderStandings();renderMatches("all");renderClubs(document.getElementById("club-search").value);renderSampleStats();
