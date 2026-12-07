@@ -537,6 +537,8 @@
     .roster-copy p { margin:7px 0 0;color:#526b58;font-size:.86rem;line-height:1.55; }
     .club-detail-roster small { border:1px solid rgba(10,68,44,.1); }
     @media(max-width:520px){.roster-player{grid-template-columns:52px minmax(0,1fr);gap:11px}.roster-avatar{width:52px;height:58px}.roster-copy p{font-size:.8rem}}
+    .roster-player-name .federation-badge { color:#fffdf7;background:#47734e;border-color:#47734e; }
+    .roster-player-name .federation-badge--no { color:#526b58;background:#e8eee1;border-color:#d5dfd1; }
 </style>
 </head>
 <body>
@@ -875,7 +877,7 @@
     document.getElementById("round-filter").addEventListener("change",function(event) { renderMatches(event.target.value); });
     document.getElementById("club-search").addEventListener("input",function(event) { renderClubs(event.target.value); });
     const clubDetail=document.getElementById("club-detail");
-    function renderRosterPlayer(player){const photo=player.photo?'<img class="roster-avatar" src="'+player.photo+'" alt="Foto de '+player.name+'" loading="lazy">':'<span class="roster-avatar roster-avatar-empty" aria-hidden="true">ITA</span>';return '<li><div class="roster-player">'+photo+'<div class="roster-copy"><div class="roster-player-name"><strong>'+player.name+'</strong>'+(player.category?'<small>'+player.category+'</small>':'')+'</div>'+(player.bio?'<p>'+player.bio+'</p>':'')+'</div></div></li>'}
+    function renderRosterPlayer(player){const photo=player.photo?'<img class="roster-avatar" src="'+player.photo+'" alt="Foto de '+player.name+'" loading="lazy">':'<span class="roster-avatar roster-avatar-empty" aria-hidden="true">ITA</span>';return '<li><div class="roster-player">'+photo+'<div class="roster-copy"><div class="roster-player-name"><strong>'+player.name+'</strong>'+(player.category?'<small>'+player.category+'</small>':'')+(player.isFederated===true?'<small class=\"federation-badge\">Federado</small>':player.isFederated===false?'<small class=\"federation-badge federation-badge--no\">No federado</small>':'')+'</div>'+(player.bio?'<p>'+player.bio+'</p>':'')+'</div></div></li>'}
     document.getElementById("club-grid").addEventListener("click",function(event){const button=event.target.closest("[data-club-id]");if(!button)return;const club=clubs.find(function(item){return item.id===button.dataset.clubId});if(!club)return;const cardIndex=clubs.findIndex(function(item){return item.name===club.name});clubDetail.classList.toggle("club-detail--green",cardIndex>=0&&cardIndex%2===1);document.getElementById("club-detail-content").innerHTML="<div class=\"club-detail-head\">"+crestMarkup(club)+"<div><p class=\"section-kicker\">Ficha del equipo</p><h2 id=\"club-detail-title\">"+club.name+"</h2><p>"+club.town+"</p></div></div><div class=\"club-detail-content-body\"><h3>Plantilla · "+(club.players?.length||0)+" integrantes</h3>"+(club.players?.length?"<ul class=\"club-detail-roster\">"+club.players.map(renderRosterPlayer).join("")+"</ul>":"<p class=\"club-detail-note\">El club todavía no ha publicado integrantes en su plantilla.</p>")+"</div>";clubDetail.showModal()});
     document.getElementById("club-detail-close").addEventListener("click",function(){clubDetail.close()});
 
@@ -887,11 +889,11 @@
       const [clubResult,seasonResult,rosterResult] = await Promise.all([
         db.from("clubs").select("id,name,municipality,province,short_code,crest_url").eq("is_active",true).order("name"),
         db.from("seasons").select("id,name,is_current").eq("is_current",true).maybeSingle(),
-        db.from("club_players").select("club_id,name,category,bio,photo_url").eq("is_active",true).order("name")
+        db.from("club_players").select("club_id,name,category,bio,photo_url,is_federated").eq("is_active",true).order("name")
       ]);
       if (clubResult.error) throw clubResult.error;
       if (rosterResult.error) throw rosterResult.error;
-      const rosterByClub=new Map();(rosterResult.data||[]).forEach(p=>{if(!rosterByClub.has(p.club_id))rosterByClub.set(p.club_id,[]);rosterByClub.get(p.club_id).push({name:escapeHTML(p.name),category:p.category?escapeHTML(p.category):null,bio:p.bio?escapeHTML(p.bio):null,photo:safePlayerPhotoURL(p.photo_url)})});
+      const rosterByClub=new Map();(rosterResult.data||[]).forEach(p=>{if(!rosterByClub.has(p.club_id))rosterByClub.set(p.club_id,[]);rosterByClub.get(p.club_id).push({name:escapeHTML(p.name),category:p.category?escapeHTML(p.category):null,bio:p.bio?escapeHTML(p.bio):null,photo:safePlayerPhotoURL(p.photo_url),isFederated:p.is_federated})});
       clubs = (clubResult.data||[]).map(c=>({id:c.id,name:escapeHTML(c.name),town:escapeHTML(c.municipality+" · "+c.province),code:escapeHTML(c.short_code),crest:safeCrestURL(c.crest_url),players:rosterByClub.get(c.id)||[]}));
       let rawFixtures=[];
       if (seasonResult.data) {
