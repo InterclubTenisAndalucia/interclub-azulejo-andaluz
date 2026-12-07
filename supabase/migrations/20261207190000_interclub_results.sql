@@ -350,4 +350,22 @@ grant select on public.clubs, public.seasons, public.fixtures, public.fixture_re
 grant select, insert, update, delete on public.clubs, public.seasons, public.organizers, public.club_members,
   public.fixtures, public.fixture_reports to authenticated;
 
+-- Club logos are public assets. Only organization accounts may upload or replace them.
+insert into storage.buckets(id, name, public, file_size_limit, allowed_mime_types)
+values ('club-crests', 'club-crests', true, 2097152, array['image/png','image/jpeg','image/webp'])
+on conflict (id) do update set
+  public = excluded.public,
+  file_size_limit = excluded.file_size_limit,
+  allowed_mime_types = excluded.allowed_mime_types;
+
+create policy club_crests_public_read on storage.objects
+  for select to anon, authenticated using (bucket_id = 'club-crests');
+create policy club_crests_organizer_insert on storage.objects
+  for insert to authenticated with check (bucket_id = 'club-crests' and public.is_organizer());
+create policy club_crests_organizer_update on storage.objects
+  for update to authenticated using (bucket_id = 'club-crests' and public.is_organizer())
+  with check (bucket_id = 'club-crests' and public.is_organizer());
+create policy club_crests_organizer_delete on storage.objects
+  for delete to authenticated using (bucket_id = 'club-crests' and public.is_organizer());
+
 
