@@ -226,6 +226,18 @@
     .club-card h3 { margin:24px 0 3px; color:var(--forest-deep); font:750 var(--step-1)/1.15 var(--display); text-transform:uppercase; }
     .club-card p { margin:0; color:#697a6b; font-size:.8rem; }
     .club-card-footer { display:flex; justify-content:space-between; gap:8px; margin-top:20px; padding-top:11px; color:var(--forest); border-top:1px solid var(--line); font-size:.64rem; font-weight:800; }
+    .club-card-button { width:100%; height:100%; display:flex; flex-direction:column; align-items:stretch; justify-content:space-between; padding:0; color:inherit; background:transparent; border:0; font:inherit; text-align:left; cursor:pointer; }
+    .club-open-hint { display:block; margin-top:12px; color:var(--leaf); font-size:.68rem; font-weight:800; letter-spacing:.08em; text-transform:uppercase; }
+    .club-detail { width:min(620px,calc(100% - 28px)); max-height:min(82vh,760px); padding:0; color:var(--ink); background:var(--ivory); border:1px solid var(--line); box-shadow:0 28px 90px rgba(0,0,0,.32); }
+    .club-detail::backdrop { background:rgba(5,31,20,.72); backdrop-filter:blur(4px); }
+    .club-detail-inner { padding:clamp(22px,5vw,42px); }
+    .club-detail-close { float:right; width:42px; height:42px; color:var(--forest); background:#e8eee1; border:1px solid var(--line); font-size:1.4rem; }
+    .club-detail-head { display:flex; align-items:center; gap:16px; padding-right:52px; }
+    .club-detail-head h2 { margin:0; color:var(--forest); font:750 clamp(1.7rem,5vw,2.6rem)/1.04 var(--display); }
+    .club-detail-head p { margin:5px 0 0; color:#697a6b; }
+    .club-detail-roster { margin:24px 0 0; padding:0; list-style:none; border-top:1px solid var(--line); }
+    .club-detail-roster li { display:flex; justify-content:space-between; gap:14px; padding:12px 0; border-bottom:1px solid var(--line); }
+    .club-detail-roster small { color:#697a6b; }
     .club-empty { grid-column:1/-1; padding:24px; color:var(--forest-deep); background:var(--porcelain); }
     .stats-section { border-top:1px solid var(--line); }
     .stats-scoreboard { background:var(--porcelain); }
@@ -525,6 +537,7 @@
       </div>
     </section>
   </main>
+  <dialog class="club-detail" id="club-detail" aria-labelledby="club-detail-title"><div class="club-detail-inner"><button class="club-detail-close" id="club-detail-close" type="button" aria-label="Cerrar ficha">×</button><div id="club-detail-content"></div></div></dialog>
 
   <a class="back-to-top" id="back-to-top" href="#inicio" aria-label="Volver arriba" hidden>↑</a>
 
@@ -697,7 +710,7 @@
         const played = activeMatches.filter(function(match) { return match.home === club.name || match.away === club.name; }).length;
         const pointsLabel = row.points === 1 ? "1 punto" : row.points + " puntos";
         const roster=club.players?.length?"<div class=\"club-roster\"><strong>Plantilla</strong><ul>"+club.players.map(function(p){return "<li>"+p.name+(p.category?" <small>"+p.category+"</small>":"")+"</li>"}).join("")+"</ul></div>":"";
-        return "<article class=\"club-card\"><div class=\"club-card-top\">" + crestMarkup(club) + (club.crest ? "" : "<span class=\"crest-pending\">Escudo oficial<br>pendiente</span>") + "</div><div><h3>" + club.name + "</h3><p>" + club.town + "</p>"+roster+"</div><div class=\"club-card-footer\"><span>" + pointsLabel + (liveMode ? "" : " de muestra") + "</span><span>" + played + " " + (played === 1 ? "cruce" : "cruces") + (liveMode ? "" : " de muestra") + "</span></div></article>";
+        return "<article class=\"club-card\"><button class=\"club-card-button\" data-club-id=\""+escapeHTML(club.id||"")+"\" aria-label=\"Abrir ficha de "+club.name+"\"><div class=\"club-card-top\">" + crestMarkup(club) + (club.crest ? "" : "<span class=\"crest-pending\">Escudo oficial<br>pendiente</span>") + "</div><div><h3>" + club.name + "</h3><p>" + club.town + "</p>"+roster+"</div><div class=\"club-card-footer\"><span>" + pointsLabel + (liveMode ? "" : " de muestra") + "</span><span>" + played + " " + (played === 1 ? "cruce" : "cruces") + (liveMode ? "" : " de muestra") + "</span></div><span class=\"club-open-hint\">Ver ficha completa →</span></button></article>";
       }).join("");
     }
 
@@ -715,6 +728,9 @@
     renderSampleStats();
     document.getElementById("round-filter").addEventListener("change",function(event) { renderMatches(event.target.value); });
     document.getElementById("club-search").addEventListener("input",function(event) { renderClubs(event.target.value); });
+    const clubDetail=document.getElementById("club-detail");
+    document.getElementById("club-grid").addEventListener("click",function(event){const button=event.target.closest("[data-club-id]");if(!button)return;const club=clubs.find(function(item){return item.id===button.dataset.clubId});if(!club)return;document.getElementById("club-detail-content").innerHTML="<div class=\"club-detail-head\">"+crestMarkup(club)+"<div><p class=\"section-kicker\">Ficha del equipo</p><h2 id=\"club-detail-title\">"+club.name+"</h2><p>"+club.town+"</p></div></div><h3 style=\"margin:26px 0 8px;color:var(--forest)\">Plantilla · "+(club.players?.length||0)+" integrantes</h3>"+(club.players?.length?"<ul class=\"club-detail-roster\">"+club.players.map(function(player){return "<li><strong>"+player.name+"</strong>"+(player.category?"<small>"+player.category+"</small>":"")+"</li>"}).join("")+"</ul>":"<p class=\"section-copy\">El club todavía no ha publicado integrantes en su plantilla.</p>");clubDetail.showModal()});
+    document.getElementById("club-detail-close").addEventListener("click",function(){clubDetail.close()});
 
     async function loadOfficialCompetition() {
       const config = window.INTERCLUB_SUPABASE_CONFIG;
