@@ -17,7 +17,8 @@ Variante visual independiente del sitio principal del Interclub. Esta copia cons
 2. Copia la **publishable key** (no la contraseña ni la secret/service-role key) de Project Settings → API Keys en `supabase-config.js`.
 3. Publica el contenido de esta carpeta en GitHub Pages, manteniendo los nombres de archivos.
 4. Crea la cuenta de la organización en Authentication → Users. En Table Editor → `organizers`, añade esa cuenta usando su UUID.
-5. Añade los clubes en el panel `admin.html`, crea la temporada y el calendario. Para habilitar un capitán, invita su usuario y añade su UUID y club en `club_members`.
+5. Añade los clubes en el panel `admin.html`, crea la temporada y el calendario. Desde «Escudos de clubes», la organización puede subir PNG, JPG o WebP de hasta 2 MB; se guardan en el bucket público `club-crests`, y solo la organización puede cargar o reemplazar imágenes.
+6. Para dar acceso a cada equipo, invita desde Authentication → Users al correo personal del capitán. El capitán crea su contraseña desde el enlace del correo. Después, copia el UUID de esa cuenta y crea una fila en Table Editor → `club_members` con `user_id`, `club_id` y `role = captain`. No compartas contraseñas entre clubes ni habilites el registro público. Para cambiarla, cada persona usa «Forgot password» en el inicio de sesión.
 
 La portada pública lee clubes y temporada de Supabase y calcula la clasificación solo con actas validadas. Si las tablas aún no tienen contenido oficial, se mostrarán listas vacías; la maqueta de demostración se conserva como alternativa mientras no haya conexión configurada. La contraseña de la base de datos nunca se pone en archivos web.
 
