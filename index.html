@@ -393,6 +393,7 @@
         <a href="#clasificacion">Clasificación</a>
         <a href="#enfrentamientos">Enfrentamientos</a>
         <a href="#clubes">Clubes</a>
+        <a href="admin.html">Acceso de clubes</a>
       </nav>
       <a class="nav-action" href="#clasificacion">Ver cómo va la tabla</a>
       <button class="menu-toggle" id="menu-toggle" type="button" aria-label="Abrir menú" aria-expanded="false" aria-controls="site-navigation">☰</button>
@@ -494,7 +495,7 @@
       <div class="wrap">
         <div class="section-top">
           <div><p class="section-kicker">La temporada en números</p><h2 class="section-title" id="stats-heading">Un juego<br><em>de equipo.</em></h2></div>
-          <p class="section-copy">Estas cifras se calculan con los cruces de muestra. La plataforma podrá reunir estadísticas de clubes, jugadores y temporadas.</p>
+          <p class="section-copy" id="stats-copy">Estas cifras se calculan con los cruces de muestra. La plataforma podrá reunir estadísticas de clubes, jugadores y temporadas.</p>
         </div>
         <div class="stats-scoreboard reveal" id="sample-stats" aria-live="polite"></div>
       </div>
@@ -518,7 +519,7 @@
           <article class="flow-step"><span>02</span><h3>La organización revisa</h3><p>Puede validar el resultado o devolverlo para corregir datos.</p></article>
           <article class="flow-step"><span>03</span><h3>La tabla se actualiza</h3><p>Solo los resultados validados cuentan en la clasificación compartida.</p></article>
         </div>
-        <p class="backend-note"><strong>Estado de esta versión:</strong> es una maqueta interactiva de una sola página. No guarda datos, no tiene inicio de sesión ni sincroniza cambios entre usuarios. Para activar la administración y la clasificación compartida hace falta conectar una base de datos y configurar permisos.</p>
+        <p class="backend-note" id="backend-note"><strong>Estado de esta versión:</strong> demostración visual. Los datos se reemplazarán por el calendario oficial al activar la conexión de competición.</p>
       </div>
     </section>
   </main>
@@ -526,11 +527,12 @@
   <a class="back-to-top" id="back-to-top" href="#inicio" aria-label="Volver arriba" hidden>↑</a>
 
   <footer>
-    <div class="wrap footer-row"><div class="footer-brand">Interclub Tenis Andalucía</div><div class="footer-copy">Propuesta visual · Datos y resultados de demostración · Escudos oficiales pendientes · Los resultados reales solo deberán publicarse tras su validación.</div></div>
+    <div class="wrap footer-row"><div class="footer-brand">Interclub Tenis Andalucía</div><div class="footer-copy" id="footer-copy">Propuesta visual · Datos y resultados de demostración · Escudos oficiales pendientes · Los resultados reales solo deberán publicarse tras su validación.</div></div>
   </footer>
 
+  <script src="supabase-config.js"></script>
   <script>
-    const clubs = [
+    let clubs = [
       {name:"CD Tenis Gilena", town:"Gilena · Sevilla", code:"GI"},
       {name:"Club Tenis Rute", town:"Rute · Córdoba", code:"RU"},
       {name:"Open Hytasa Sevilla", town:"Sevilla", code:"HY"},
@@ -568,6 +570,9 @@
       }
     ];
 
+    let activeMatches = demoMatches;
+    let liveMode = false;
+
     function partResult(part) {
       let homeSets = 0;
       let awaySets = 0;
@@ -593,7 +598,7 @@
       clubs.forEach(function(club) {
         table.set(club.name, {club:club, points:0, setsFor:0, setsAgainst:0, gamesFor:0, gamesAgainst:0});
       });
-      demoMatches.forEach(function(match) {
+      activeMatches.forEach(function(match) {
         match.parts.forEach(function(part) {
           const result = partResult(part);
           const home = table.get(match.home);
@@ -619,6 +624,7 @@
     function renderPodium(standings) {
       const podium = document.getElementById("standings-podium");
       if (!podium) return;
+      if (liveMode && !activeMatches.length) { podium.innerHTML=""; return; }
       const leaders = standings.slice(0,3);
       if (!leaders.length) {
         podium.innerHTML = "";
@@ -660,7 +666,7 @@
 
     function renderMatches(round) {
       const list = document.getElementById("match-list");
-      const filtered = demoMatches.filter(function(match) { return round === "all" || String(match.round) === round; });
+      const filtered = activeMatches.filter(function(match) { return round === "all" || String(match.round) === round; });
       if (!filtered.length) {
         list.innerHTML = "<div class=\"empty-state\">No hay cruces de demostración para esta jornada. El calendario oficial se cargará cuando lo facilite la organización.</div>";
         return;
@@ -683,16 +689,16 @@
       }
       grid.innerHTML = filtered.map(function(club) {
         const row = makeStandings().find(function(item) { return item.club.name === club.name; });
-        const played = demoMatches.filter(function(match) { return match.home === club.name || match.away === club.name; }).length;
+        const played = activeMatches.filter(function(match) { return match.home === club.name || match.away === club.name; }).length;
         const pointsLabel = row.points === 1 ? "1 punto" : row.points + " puntos";
         return "<article class=\"club-card\"><div class=\"club-card-top\"><span class=\"crest\" aria-label=\"Escudo oficial pendiente\">" + club.code + "</span><span class=\"crest-pending\">Escudo oficial<br>pendiente</span></div><div><h3>" + club.name + "</h3><p>" + club.town + "</p></div><div class=\"club-card-footer\"><span>" + pointsLabel + " de muestra</span><span>" + played + " " + (played === 1 ? "cruce" : "cruces") + " de muestra</span></div></article>";
       }).join("");
     }
 
     function renderSampleStats() {
-      const totalMatches = demoMatches.length;
-      const totalParts = demoMatches.reduce(function(total,match) { return total + match.parts.length; },0);
-      const singles = demoMatches.reduce(function(total,match) { return total + match.parts.filter(function(part) { return part.type.indexOf("Individual") === 0; }).length; },0);
+      const totalMatches = activeMatches.length;
+      const totalParts = activeMatches.reduce(function(total,match) { return total + match.parts.length; },0);
+      const singles = activeMatches.reduce(function(total,match) { return total + match.parts.filter(function(part) { return part.type.indexOf("Individual") === 0; }).length; },0);
       const doubles = totalParts-singles;
       document.getElementById("sample-stats").innerHTML = "<div class=\"format-feature\"><strong>" + totalMatches + "</strong><span>Eliminatorias de muestra</span></div><div class=\"format-item\"><strong>" + totalParts + "</strong><span>Partidos disputados</span><small>En cruces ilustrativos</small></div><div class=\"format-item\"><strong>" + singles + "</strong><span>Individuales</span><small>Dos por eliminatoria</small></div><div class=\"format-item\"><strong>" + doubles + "</strong><span>Dobles</span><small>Uno por eliminatoria</small></div>";
     }
@@ -703,6 +709,47 @@
     renderSampleStats();
     document.getElementById("round-filter").addEventListener("change",function(event) { renderMatches(event.target.value); });
     document.getElementById("club-search").addEventListener("input",function(event) { renderClubs(event.target.value); });
+
+    async function loadOfficialCompetition() {
+      const config = window.INTERCLUB_SUPABASE_CONFIG;
+      if (!config?.url || !config?.publishableKey || config.publishableKey.includes("PENDING")) return;
+      const {createClient} = await import("https://esm.sh/@supabase/supabase-js@2");
+      const db = createClient(config.url,config.publishableKey);
+      const [clubResult,seasonResult] = await Promise.all([
+        db.from("clubs").select("id,name,municipality,province,short_code,crest_url").eq("is_active",true).order("name"),
+        db.from("seasons").select("id,name,is_current").eq("is_current",true).maybeSingle()
+      ]);
+      if (clubResult.error) throw clubResult.error;
+      clubs = (clubResult.data||[]).map(c=>({id:c.id,name:escapeHTML(c.name),town:escapeHTML(c.municipality+" · "+c.province),code:escapeHTML(c.short_code),crest:c.crest_url}));
+      let rawFixtures=[];
+      if (seasonResult.data) {
+        document.querySelector(".hero-kicker").textContent=seasonResult.data.name+" · Andalucía";
+        const fixtureResult=await db.from("fixtures").select("id,round_number,scheduled_on,home_club_id,away_club_id,accepted_report_id").eq("season_id",seasonResult.data.id).eq("status","validated").order("round_number").order("scheduled_on");
+        if(fixtureResult.error)throw fixtureResult.error;
+        const ids=fixtureResult.data.map(f=>f.accepted_report_id).filter(Boolean);
+        const reportResult=ids.length?await db.from("fixture_reports").select("id,games").in("id",ids).eq("status","approved"): {data:[],error:null};
+        if(reportResult.error)throw reportResult.error;
+        const reports=new Map((reportResult.data||[]).map(r=>[r.id,r.games]));
+        const byId=new Map(clubs.map(c=>[c.id,c]));
+        rawFixtures=fixtureResult.data.flatMap(f=>{
+          const home=byId.get(f.home_club_id),away=byId.get(f.away_club_id),games=reports.get(f.accepted_report_id);
+          if(!home||!away||!Array.isArray(games)||games.length!==3)return [];
+          return [{round:f.round_number,home:home.name,away:away.name,status:"Resultado validado",parts:games.map(g=>({type:g.type==="doubles"?"Dobles":g.type==="individual_1"?"Individual 1":"Individual 2",players:[(g.homePlayers||[]).join(" / "),(g.awayPlayers||[]).join(" / ")].map(escapeHTML),sets:(g.sets||[]).map(s=>[Number(s.home),Number(s.away)])}))}];
+        });
+      }
+      activeMatches=rawFixtures;liveMode=true;
+      const rounds=[...new Set(activeMatches.map(m=>m.round))].sort((a,b)=>a-b);
+      document.getElementById("round-filter").innerHTML='<option value="all">Todas las jornadas</option>'+rounds.map(r=>'<option value="'+r+'">Jornada '+String(r).padStart(2,"0")+'</option>').join("");
+      document.querySelector(".demo-strip").textContent=seasonResult.data?seasonResult.data.name+" · Datos oficiales · Solo actas validadas":"Temporada oficial pendiente de configurar";
+      document.querySelector(".standings-title p").textContent="Clasificación actualizada con resultados validados";
+      document.querySelector(".standings-stamp").textContent=seasonResult.data?.name||"Temporada pendiente";
+      document.getElementById("stats-copy").textContent="Estadísticas calculadas únicamente con eliminatorias oficiales validadas por la organización.";
+      document.getElementById("backend-note").innerHTML="<strong>Área oficial activa:</strong> los clubes envían sus actas desde Acceso de clubes. La organización las revisa antes de publicar resultados.";
+      document.getElementById("footer-copy").textContent="Calendario oficial · Resultados publicados tras validación de la organización.";
+      renderStandings();renderMatches("all");renderClubs(document.getElementById("club-search").value);renderSampleStats();
+    }
+    function escapeHTML(value){return String(value??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+    loadOfficialCompetition().catch(error=>{console.error("No se pudieron cargar los datos oficiales",error);const n=document.getElementById("backend-note");n.innerHTML="<strong>Conexión no disponible:</strong> se muestran datos de demostración hasta restablecer la base de datos."});
 
     const menuToggle = document.getElementById("menu-toggle");
     const navigation = document.getElementById("site-navigation");
@@ -781,12 +828,3 @@
 
 
 
-
-warning: in the working copy of 'DESIGN.md', LF will be replaced by CRLF the next time Git touches it
-warning: in the working copy of 'README.md', LF will be replaced by CRLF the next time Git touches it
-warning: in the working copy of 'index.html', LF will be replaced by CRLF the next time Git touches it
-MM DESIGN.md
-MM README.md
-M  assets/azulejo-andaluz.svg
-MM index.html
-?? assets/interclub-court.jpg
