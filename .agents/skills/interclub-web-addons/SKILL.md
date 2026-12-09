@@ -1,6 +1,6 @@
 ---
-name: Interclub Web Add-ons
-description: Añadir a la web de Interclub Tenis Andalucía las fichas de club con plantilla de jugadores, favoritos, comparador, buscador y animaciones extra, de forma aditiva y sin reescribir el código existente. Úsala cuando pidan ampliar la web del Interclub, añadir plantillas, favoritos o más movimiento.
+name: interclub-web-addons
+description: Añade o revisa en la web de Interclub Tenis Andalucía (index.html) las fichas de club con plantilla de jugadores, favoritos, buscador, comparador y animaciones, de forma aditiva. Úsala cuando pidan ampliar la web del Interclub, añadir plantillas de jugadores, favoritos, comparador, buscador o más animaciones.
 ---
 
 # Interclub Web Add-ons
