@@ -908,7 +908,7 @@
         <span class="brand-mark" aria-hidden="true">ITA</span>
         <span class="brand-name">INTERCLUB TENIS<span>ANDALUCÍA</span></span>
       </a>
-      <nav class="nav-links" id="site-navigation" aria-label="Navegación principal">
+      <nav class="nav-links" id="site-navigation" aria-label="Navegación principal"><a href="#carteles">Carteles</a>
         <a href="#formato">La competición</a>
         <a href="#clasificacion">Clasificación</a>
         <a href="#enfrentamientos">Enfrentamientos</a>
@@ -1046,6 +1046,7 @@
       </div>
     </section>
 
+    <section class="paper-section" id="carteles"><div class="wrap"><h2 class="section-title">Estudio de carteles</h2><p>Elige dos clubes y descarga tu cartel de encuentro.</p><div style="display:flex;flex-wrap:wrap;gap:12px;margin:20px 0"><label>Local <select id="poster-home"></select></label><label>Visitante <select id="poster-away"></select></label><label>Fecha <input id="poster-date" type="date"></label><button class="button button-ivory" id="poster-download">Descargar PNG</button></div><p id="poster-status" role="status"></p><canvas id="poster-canvas" width="1080" height="1350" style="width:min(100%,480px);height:auto;border:1px solid #14583a"></canvas></div></section>
     <section class="stats-section" id="estadisticas" aria-labelledby="stats-heading">
       <div class="wrap">
         <div class="section-top">
@@ -1808,11 +1809,23 @@
       document.getElementById("stats-copy").textContent="Estadísticas calculadas únicamente con eliminatorias oficiales validadas por la organización.";
       document.getElementById("match-copy").textContent="Abre un cruce para ver sus tres partidos, las parejas y los marcadores por sets registrados en el acta validada.";
       document.getElementById("standings-podium").setAttribute("aria-label","Tres primeras posiciones oficiales");
-      renderStandings();renderMatches("all");renderClubs(document.getElementById("club-search").value);renderSampleStats();
+      renderStandings();renderMatches("all");renderClubs(document.getElementById("club-search").value);renderSampleStats();if(window.refreshPoster)window.refreshPoster();
     }
     function escapeHTML(value){return String(value??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
     function safeCrestURL(value){try{const u=new URL(value);return u.protocol==="https:"&&u.hostname==="jvqgvdwbbqfoxmhxubkz.supabase.co"&&u.pathname.startsWith("/storage/v1/object/public/club-crests/")?escapeHTML(u.href):null}catch{return null}}
     loadOfficialCompetition().catch(error=>{console.error("No se pudieron cargar los datos oficiales",error);const n=document.getElementById("backend-note");n.innerHTML="<strong>Conexión no disponible:</strong> se muestran datos de demostración hasta restablecer la base de datos."});
+
+ 
+(function(){
+const home=document.getElementById('poster-home'),away=document.getElementById('poster-away'),date=document.getElementById('poster-date'),canvas=document.getElementById('poster-canvas'),ctx=canvas.getContext('2d'),status=document.getElementById('poster-status'),download=document.getElementById('poster-download');
+let version=0;
+function plain(s){const t=document.createElement('textarea');t.innerHTML=s||'';return t.value}
+function image(src){return new Promise(resolve=>{if(!src)return resolve(null);const im=new Image();im.crossOrigin='anonymous';im.onload=()=>resolve(im);im.onerror=()=>resolve(null);im.src=plain(src)})}
+function line(t,x,y,size,max){ctx.font='bold '+size+'px Georgia';while(ctx.measureText(t).width>max&&size>15){size--;ctx.font='bold '+size+'px Georgia'}ctx.fillText(t,x,y)}
+async function draw(){const v=++version;download.disabled=true;const a=clubs[Number(home.value)],b=clubs[Number(away.value)];if(!a||!b||a===b){status.textContent='Selecciona dos clubes distintos.';return}status.textContent='Preparando cartel…';const [tile,logo,ia,ib]=await Promise.all([image('assets/azulejo-andaluz.svg'),image('assets/interclub-logo.png'),image(a.crest),image(b.crest)]);if(v!==version)return;ctx.fillStyle='#0a442c';ctx.fillRect(0,0,1080,1350);if(tile){ctx.fillStyle=ctx.createPattern(tile,'repeat');ctx.fillRect(0,0,1080,1350)}ctx.fillStyle='#fffdf7';ctx.fillRect(65,65,950,1220);ctx.strokeStyle='#b99a50';ctx.lineWidth=5;ctx.strokeRect(82,82,916,1186);ctx.textAlign='center';ctx.fillStyle='#0a442c';if(logo)ctx.drawImage(logo,475,105,130,130);line('XV INTERCLUB TENIS ANDALUCÍA',540,300,42,850);line('DUELO DE PUEBLOS',540,410,70,850);for(const [c,im,x] of [[a,ia,300],[b,ib,780]]){if(im){const k=Math.min(220/im.width,220/im.height);ctx.drawImage(im,x-im.width*k/2,510,im.width*k,im.height*k)}else{line(plain(c.code),x,650,80,220)}line(plain(c.name),x,800,40,420);line(plain(c.town),x,855,27,420)}line('VS',540,650,48,100);line(date.value?date.value.split('-').reverse().join('/'):'PRÓXIMO ENCUENTRO',540,1010,48,850);line('La ilusión de ver campeón a tu pueblo',540,1160,38,850);status.textContent=(!ia||!ib?'Algún escudo no está disponible; se muestran sus siglas. ':'')+(!liveMode?'Datos de demostración.':'');download.disabled=false}
+function refresh(){const old=[home.value,away.value];for(const el of [home,away]){el.replaceChildren();clubs.forEach((c,i)=>el.add(new Option(plain(c.name),String(i))))}home.value=old[0]||'0';away.value=old[1]||'1';draw()}
+for(const el of [home,away,date])el.addEventListener('change',draw);download.addEventListener('click',()=>{try{const a=document.createElement('a');a.download='interclub-encuentro.png';a.href=canvas.toDataURL('image/png');a.click()}catch(e){status.textContent='No se pudo exportar la imagen.'}});window.refreshPoster=refresh;refresh();
+})();
 
     const menuToggle = document.getElementById("menu-toggle");
     const navigation = document.getElementById("site-navigation");
