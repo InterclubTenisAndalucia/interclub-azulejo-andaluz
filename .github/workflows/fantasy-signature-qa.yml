@@ -3,6 +3,8 @@ on:
   pull_request:
     paths:
       - 'fantasy-signature*'
+      - 'fantasy-online*'
+      - 'database/fantasy*'
       - 'tests/fantasy*'
       - '.github/workflows/fantasy-signature-qa.yml'
   workflow_dispatch:
@@ -21,6 +23,7 @@ jobs:
         run: |
           node --check fantasy-signature-app.js
           node --check fantasy-signature-rules.js
+          node --check fantasy-online.js
           node --test tests/fantasy-signature.test.cjs
       - name: Install isolated quality tools
         run: |
@@ -29,11 +32,15 @@ jobs:
       - name: Responsive browser and accessibility reports
         env:
           NODE_PATH: tests/fantasy-qa/node_modules
-        run: node tests/fantasy-browser.cjs
+        run: |
+          node tests/fantasy-browser.cjs
+          node tests/fantasy-online-browser.cjs
       - name: Upload screenshots and accessibility reports
         if: always()
         uses: actions/upload-artifact@v4
         with:
           name: fantasy-signature-quality
-          path: artifacts/fantasy/
+          path: |
+            artifacts/fantasy/
+            artifacts/fantasy-online/
           if-no-files-found: warn
