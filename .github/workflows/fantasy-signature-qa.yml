@@ -1,0 +1,39 @@
+name: Fantasy Signature quality checks
+on:
+  pull_request:
+    paths:
+      - 'fantasy-signature*'
+      - 'tests/fantasy*'
+      - '.github/workflows/fantasy-signature-qa.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  quality:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Syntax and deterministic game rules
+        run: |
+          node --check fantasy-signature-app.js
+          node --check fantasy-signature-rules.js
+          node --test tests/fantasy-signature.test.cjs
+      - name: Install isolated quality tools
+        run: |
+          npm install --prefix tests/fantasy-qa --no-audit --no-fund
+          tests/fantasy-qa/node_modules/.bin/playwright install --with-deps chromium
+      - name: Responsive browser and accessibility reports
+        env:
+          NODE_PATH: tests/fantasy-qa/node_modules
+        run: node tests/fantasy-browser.cjs
+      - name: Upload screenshots and accessibility reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: fantasy-signature-quality
+          path: artifacts/fantasy/
+          if-no-files-found: warn
