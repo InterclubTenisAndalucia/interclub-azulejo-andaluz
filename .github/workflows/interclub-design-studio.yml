@@ -10,7 +10,7 @@ permissions:
   contents: read
 jobs:
   visual-qa:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 15
     env:
       PUPPETEER_SKIP_DOWNLOAD: 'true'
@@ -38,7 +38,7 @@ jobs:
           name: interclub-visual-qa
           path: design-studio/artifacts/
   skill-catalog:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 8
     steps:
       - uses: actions/checkout@v4
