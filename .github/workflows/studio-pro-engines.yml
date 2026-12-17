@@ -1,0 +1,76 @@
+name: Interclub Studio Pro 4 engine verification
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - '.github/workflows/studio-pro-engines.yml'
+permissions:
+  contents: read
+jobs:
+  web:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22.19.0'
+      - name: Install pinned web graphics engines
+        run: |
+          mkdir -p "$RUNNER_TEMP/studio-web"
+          cd "$RUNNER_TEMP/studio-web"
+          npm init -y
+          npm install --no-audit --no-fund --save-exact three@0.180.0 gsap@3.13.0 sharp@0.34.5 playwright@1.56.1
+          node -e "const T=require('three'),g=require('gsap'),s=require('sharp'); const scene=new T.Scene();scene.add(new T.Mesh(new T.BoxGeometry(1,1,1),new T.MeshStandardMaterial()));s({create:{width:64,height:64,channels:3,background:'#174831'}}).webp().toFile('smoke.webp').then(()=>console.log('Verified Three.js '+T.REVISION+', GSAP '+g.gsap.version+', Sharp '+s.versions.sharp));"
+          npx playwright install --with-deps chromium
+          node -e "const {chromium}=require('playwright'); (async()=>{const b=await chromium.launch();const p=await b.newPage();await p.setContent('<h1>Studio Pro</h1>');await p.screenshot({path:'browser.png'});await b.close()})().catch(e=>{console.error(e);process.exit(1)})"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: studio-web-engine-evidence
+          path: |
+            ${{ runner.temp }}/studio-web/smoke.webp
+            ${{ runner.temp }}/studio-web/browser.png
+            ${{ runner.temp }}/studio-web/package-lock.json
+  blender:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - name: Install Blender
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends blender
+          blender --version
+      - name: Verify actual Cycles rendering
+        run: |
+          blender -b --factory-startup --python-expr "import bpy; s=bpy.context.scene; s.render.engine='CYCLES'; s.cycles.samples=4; s.render.resolution_x=256; s.render.resolution_y=256; s.render.resolution_percentage=100; s.render.filepath='/tmp/studio-blender.png'; bpy.ops.render.render(write_still=True)"
+          test -s /tmp/studio-blender.png
+      - uses: actions/upload-artifact@v4
+        with:
+          name: studio-blender-evidence
+          path: /tmp/studio-blender.png
+  remotion:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22.19.0'
+      - name: Install and verify video engine
+        run: |
+          mkdir -p "$RUNNER_TEMP/studio-video"
+          cd "$RUNNER_TEMP/studio-video"
+          npm init -y
+          npm install --no-audit --no-fund --save-exact remotion@4.0.550 @remotion/cli@4.0.550 react@19.1.1 react-dom@19.1.1
+          cat > index.jsx <<'EOF'
+          import React from 'react';
+          import {Composition, registerRoot, AbsoluteFill} from 'remotion';
+          const Scene=()=> <AbsoluteFill style={{background:'#174831',color:'white',alignItems:'center',justifyContent:'center',fontSize:48}}>INTERCLUB STUDIO PRO</AbsoluteFill>;
+          registerRoot(()=> <Composition id="StudioSmoke" component={Scene} durationInFrames={30} fps={30} width={640} height={360}/>);
+          EOF
+          npx remotion still index.jsx StudioSmoke smoke.png --frame=0
+          test -s smoke.png
+      - uses: actions/upload-artifact@v4
+        with:
+          name: studio-remotion-evidence
+          path: |
+            ${{ runner.temp }}/studio-video/smoke.png
+            ${{ runner.temp }}/studio-video/package-lock.json
