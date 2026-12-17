@@ -1,0 +1,68 @@
+name: Interclub Design Studio
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'design-studio/**'
+      - 'fantasy-prueba.html'
+      - '.github/workflows/interclub-design-studio.yml'
+permissions:
+  contents: read
+jobs:
+  visual-qa:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      PUPPETEER_SKIP_DOWNLOAD: 'true'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Install design tools
+        run: npm install --ignore-scripts --no-audit --no-fund
+        working-directory: design-studio
+      - name: Install Chromium
+        run: npx playwright install --with-deps chromium
+        working-directory: design-studio
+      - name: Start local preview
+        run: python3 -m http.server 8000 > /tmp/interclub-server.log 2>&1 &
+      - name: Capture responsive screenshots and accessibility
+        run: npm run qa
+        working-directory: design-studio
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: interclub-visual-qa
+          path: design-studio/artifacts/
+  skill-catalog:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Retrieve external skill references without executing them
+        run: |
+          mkdir -p /tmp/skill-sources design-studio/catalog
+          python3 - <<'PY'
+          import json,subprocess,pathlib
+          sources=json.load(open('design-studio/skills-sources.json'))['sources']
+          report=[]
+          for name,url in sources:
+              dest='/tmp/skill-sources/'+name
+              p=subprocess.run(['git','-c','core.hooksPath=/dev/null','clone','--depth','1','--no-tags',url,dest],capture_output=True,text=True,timeout=60)
+              if p.returncode:
+                  report.append({'name':name,'status':'unavailable','error':p.stderr[-500:]})
+                  continue
+              commit=subprocess.check_output(['git','-C',dest,'rev-parse','HEAD'],text=True).strip()
+              paths=[str(x.relative_to(dest)) for x in pathlib.Path(dest).rglob('SKILL.md') if not x.is_symlink()]
+              report.append({'name':name,'commit':commit,'skill_files':paths,'status':'retrieved for review'})
+          pathlib.Path('design-studio/catalog/report.json').write_text(json.dumps(report,indent=2))
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: interclub-skill-catalog
+          path: design-studio/catalog/
