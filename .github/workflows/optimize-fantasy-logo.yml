@@ -1,0 +1,30 @@
+name: Optimize Fantasy logo
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - '.github/workflows/optimize-fantasy-logo.yml'
+permissions:
+  contents: write
+jobs:
+  optimize:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.ref_name }}
+      - name: Resize and encode original logo
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends webp
+          cwebp -resize 160 160 -q 87 assets/interclub-logo.png -o assets/fantasy-logo.webp
+          test "$(file -b --mime-type assets/fantasy-logo.webp)" = image/webp
+          test "$(stat -c%s assets/fantasy-logo.webp)" -lt 40000
+          git add -- assets/fantasy-logo.webp
+          if git diff --cached --quiet; then exit 0; fi
+          git config user.name "interclub-studio[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Add optimized Fantasy-only logo"
+          git pull --rebase
+          git push
