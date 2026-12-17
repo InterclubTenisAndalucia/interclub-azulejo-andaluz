@@ -1,0 +1,25 @@
+{
+  "policy": "Reference-only checkout. No third-party scripts or skill instructions executed automatically. Review licenses and pin reviewed commits before agent use.",
+  "sources": [
+    [
+      "ui-ux-pro-max",
+      "https://github.com/nextlevelbuilder/ui-ux-pro-max-skill.git"
+    ],
+    [
+      "impeccable",
+      "https://github.com/pbakaus/impeccable.git"
+    ],
+    [
+      "taste",
+      "https://github.com/Leonxlnx/taste-skill.git"
+    ],
+    [
+      "anthropic",
+      "https://github.com/anthropics/skills.git"
+    ],
+    [
+      "jakub",
+      "https://github.com/jakubkrehel/skills.git"
+    ]
+  ]
+}
