@@ -32,6 +32,30 @@
     [
       "engineering-agent-skills",
       "https://github.com/addyosmani/agent-skills.git"
+    ],
+    [
+      "ibelick-ui",
+      "https://github.com/ibelick/skills.git"
+    ],
+    [
+      "chrome-modern-web",
+      "https://github.com/GoogleChrome/modern-web-guidance.git"
+    ],
+    [
+      "chrome-devtools",
+      "https://github.com/ChromeDevTools/chrome-devtools-mcp.git"
+    ],
+    [
+      "cloudflare",
+      "https://github.com/cloudflare/skills.git"
+    ],
+    [
+      "google-design-md",
+      "https://github.com/google-labs-code/design.md.git"
+    ],
+    [
+      "google-stitch",
+      "https://github.com/google-labs-code/stitch-skills.git"
     ]
   ]
 }
