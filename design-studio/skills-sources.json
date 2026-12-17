@@ -20,6 +20,18 @@
     [
       "jakub",
       "https://github.com/jakubkrehel/skills.git"
+    ],
+    [
+      "vercel-agent-skills",
+      "https://github.com/vercel-labs/agent-skills.git"
+    ],
+    [
+      "web-quality-skills",
+      "https://github.com/addyosmani/web-quality-skills.git"
+    ],
+    [
+      "engineering-agent-skills",
+      "https://github.com/addyosmani/agent-skills.git"
     ]
   ]
 }
