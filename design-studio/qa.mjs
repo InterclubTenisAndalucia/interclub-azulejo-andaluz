@@ -27,7 +27,29 @@ for(const width of [360,390,430,1440]){
  const overflow=await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth);
  await page.addScriptTag({path:require.resolve('axe-core/axe.min.js')});
  const axe=await page.evaluate(async()=>{const r=await axe.run();return r.violations.map(v=>({id:v.id,impact:v.impact,count:v.nodes.length}));});
- report.push({width,overflow,errors,photoIssues,accessibility:axe});
+ const screenIssues=[];
+ await page.locator('.teamboard .athlete').first().click();
+ await page.locator('#sheet[open] .profile-hero').waitFor();
+ await page.screenshot({path:'artifacts/'+width+'-ficha.png'});
+ await page.locator('#sheet .close').click();
+ for(const [label,selector,file] of [['Mercado','.market-card-grid','mercado'],['Cláusulas','.rivalteam','clausulas'],['Bolsa','#stock-list','bolsa'],['Liga','.league-podium','liga'],['Actividad','.historyentry','actividad']]){
+   await page.locator('nav button').filter({hasText:new RegExp('^'+label+'
+ await page.close();
+}
+await browser.close();
+await fs.writeFile('artifacts/report.json',JSON.stringify(report,null,2));
+if(report.some(x=>x.overflow||x.errors.length||x.photoIssues.length||x.screenIssues.length))process.exitCode=1;
+)}).click();
+   await page.locator(selector).first().waitFor();
+   if(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth))screenIssues.push(label+' horizontal overflow');
+   await page.screenshot({path:'artifacts/'+width+'-'+file+'.png',fullPage:true});
+   if(label==='Mercado'){
+      await page.locator('#marketsearch').fill('zzzz-no-match');
+      if(await page.locator('#marketlist > :visible').count())screenIssues.push('Market search did not hide unmatched cards');
+      await page.locator('#marketsearch').fill('');
+   }
+ }
+ report.push({width,overflow,errors,photoIssues,screenIssues,accessibility:axe});
  await page.close();
 }
 await browser.close();
