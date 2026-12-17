@@ -18,7 +18,7 @@ const pause=ms=>new Promise(r=>setTimeout(r,ms));
  const reports=[];
  for(const width of [320,390,768,1280]){
   const context=await browser.newContext({viewport:{width,height:900},reducedMotion:'reduce'});
-  await context.route('**/rest/v1/**',r=>r.fulfill({status:200,contentType:'application/json',headers:{'access-control-allow-origin':'*'},body:JSON.stringify(r.request().url().includes('/clubs?')?clubs:players)}));
+  await context.route('**/rest/v1/**',r=>r.fulfill({status:200,contentType:'application/json',headers:{'access-control-allow-origin':'*','access-control-allow-headers':'*','access-control-allow-methods':'GET,OPTIONS'},body:JSON.stringify(r.request().url().includes('/clubs?')?clubs:players)}));
   await context.route('https://fonts.googleapis.com/**',r=>r.abort());
   await context.route('https://fonts.gstatic.com/**',r=>r.abort());
   const page=await context.newPage();const errors=[];page.on('pageerror',e=>errors.push(String(e)));
