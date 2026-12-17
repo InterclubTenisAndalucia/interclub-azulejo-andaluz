@@ -25,12 +25,17 @@ jobs:
         run: npm install --ignore-scripts --no-audit --no-fund
         working-directory: design-studio
       - name: Install Chromium
+        id: browser
         run: npx playwright install --with-deps chromium
         working-directory: design-studio
       - name: Start local preview
         run: python3 -m http.server 8000 > /tmp/interclub-server.log 2>&1 &
       - name: Capture responsive screenshots and accessibility
         run: npm run qa
+        working-directory: design-studio
+      - name: Lighthouse performance baseline
+        if: ${{ !cancelled() && steps.browser.outcome == 'success' }}
+        run: node performance.mjs
         working-directory: design-studio
       - uses: actions/upload-artifact@v4
         if: always()
