@@ -41,7 +41,7 @@ jobs:
           blender --version
       - name: Verify actual Cycles rendering
         run: |
-          blender -b --factory-startup --python-expr "import bpy; s=bpy.context.scene; s.render.engine='CYCLES'; s.cycles.samples=4; s.render.resolution_x=256; s.render.resolution_y=256; s.render.resolution_percentage=100; s.render.filepath='/tmp/studio-blender.png'; bpy.ops.render.render(write_still=True)"
+          blender -b --factory-startup --python-expr "import bpy; s=bpy.context.scene; s.render.engine='CYCLES'; s.cycles.device='CPU'; s.cycles.use_denoising=False; s.cycles.samples=32; s.render.resolution_x=256; s.render.resolution_y=256; s.render.resolution_percentage=100; s.render.filepath='/tmp/studio-blender.png'; bpy.ops.render.render(write_still=True)"
           test -s /tmp/studio-blender.png
       - uses: actions/upload-artifact@v4
         with:
