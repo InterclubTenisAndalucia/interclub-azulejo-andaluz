@@ -11,6 +11,20 @@ def box(name, loc, size, material):
 def aim(obj,target):
     obj.rotation_euler=(Vector(target)-obj.location).to_track_quat('-Z','Y').to_euler()
 green=mat('Green acrylic',(.035,.22,.115),.87);surround=mat('Dark forest',(.024,.077,.054),.88);white=mat('Ivory lines',(.88,.9,.76),.65);wall=mat('Lime plaster',(.59,.65,.49),.8);tile=mat('Glazed ceramic',(.028,.22,.12),.28);iron=mat('Green steel',(.022,.048,.036),.4,.4);net=mat('Net',(.12,.17,.13),.8)
+# Material surface variation and fine physical relief.
+def surface_noise(material, low, high, scale, strength, distance):
+    nt=material.node_tree
+    bs=nt.nodes.get('Principled BSDF')
+    tex=nt.nodes.new('ShaderNodeTexNoise');tex.inputs['Scale'].default_value=scale;tex.inputs['Detail'].default_value=3
+    coords=nt.nodes.new('ShaderNodeTexCoord');nt.links.new(coords.outputs['Object'],tex.inputs['Vector'])
+    ramp=nt.nodes.new('ShaderNodeValToRGB');ramp.color_ramp.elements[0].position=.15;ramp.color_ramp.elements[0].color=(*low,1);ramp.color_ramp.elements[1].position=.85;ramp.color_ramp.elements[1].color=(*high,1)
+    nt.links.new(tex.outputs['Fac'],ramp.inputs['Fac']);nt.links.new(ramp.outputs['Color'],bs.inputs['Base Color'])
+    bump=nt.nodes.new('ShaderNodeBump');bump.inputs['Strength'].default_value=strength;bump.inputs['Distance'].default_value=distance
+    nt.links.new(tex.outputs['Fac'],bump.inputs['Height']);nt.links.new(bump.outputs['Normal'],bs.inputs['Normal'])
+surface_noise(green,(.026,.155,.077),(.047,.245,.124),115,.28,.009)
+surface_noise(surround,(.016,.057,.039),(.031,.091,.063),65,.18,.012)
+surface_noise(wall,(.52,.57,.44),(.70,.72,.57),18,.15,.014)
+surface_noise(tile,(.018,.16,.08),(.043,.26,.14),10,.09,.003)
 box('Foundation',(0,0,-.22),(22,34,.4),surround)
 box('Court',(0,0,-.045),(12,25,.08),green)
 # 23.77 x 10.97 metre doubles lines; 8.23 metre singles.
@@ -46,12 +60,12 @@ for x in [-8.7,8.7]:
     for y in [-9,9]:
         box('Light mast',(x,y,4.2),(.14,.14,8.4),iron)
         box('Lamp housing',(x,y,8.2),(1.2,.35,.28),white)
-        bpy.ops.object.light_add(type='AREA',location=(x,y,8.05));l=bpy.context.object;l.data.energy=1700;l.data.shape='RECTANGLE';l.data.size=2.2;l.data.size_y=.7;l.data.color=(.92,1,.91);aim(l,(0,y*.35,0))
-bpy.ops.object.light_add(type='AREA',location=(0,-6,12));l=bpy.context.object;l.data.energy=2200;l.data.size=9;aim(l,(0,0,0))
+        bpy.ops.object.light_add(type='AREA',location=(x,y,8.05));l=bpy.context.object;l.data.energy=2900;l.data.shape='RECTANGLE';l.data.size=2.2;l.data.size_y=.7;l.data.color=(.92,1,.91);aim(l,(0,y*.35,0))
+bpy.ops.object.light_add(type='AREA',location=(0,-6,12));l=bpy.context.object;l.data.energy=1200;l.data.size=9;aim(l,(0,0,0))
 s=bpy.context.scene
-s.world.use_nodes=True;s.world.node_tree.nodes['Background'].inputs[0].default_value=(.055,.10,.08,1);s.world.node_tree.nodes['Background'].inputs[1].default_value=.65
-bpy.ops.object.camera_add(location=(0,-22.6,20.8));cam=bpy.context.object;aim(cam,(0,1.2,0));cam.data.type='PERSP';cam.data.lens=37;s.camera=cam
-s.render.engine='CYCLES';s.cycles.device='CPU';s.cycles.use_denoising=False;s.cycles.samples=64
+s.world.use_nodes=True;s.world.node_tree.nodes['Background'].inputs[0].default_value=(.055,.10,.08,1);s.world.node_tree.nodes['Background'].inputs[1].default_value=.32
+bpy.ops.object.camera_add(location=(0,-22.6,20.8));cam=bpy.context.object;aim(cam,(0,1.2,0));cam.data.type='PERSP';cam.data.lens=36;s.camera=cam
+s.render.engine='CYCLES';s.cycles.device='CPU';s.cycles.use_denoising=False;s.cycles.samples=96
 s.render.resolution_x=960;s.render.resolution_y=1180;s.render.resolution_percentage=100
 s.render.image_settings.file_format='PNG';s.render.filepath=os.environ.get('COURT_OUTPUT','/tmp/fantasy-court.png')
 bpy.ops.render.render(write_still=True)
