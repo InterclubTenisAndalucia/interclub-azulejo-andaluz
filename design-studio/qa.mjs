@@ -13,16 +13,23 @@ for(const width of [360,390,430,1440]){
  // Seed a synthetic roster in browser-only memory if the existing demo supports it.
  // Never write to the real database or submit registrations.
  await page.route('https://**/*',route=>route.abort());
- await page.evaluate(()=>{const p=Array.from({length:14},(_,id)=>({id,n:'Tenista '+(id+1),club:'Club '+(id%7+1),v:[10,7,6,3,3,2][id]||5,owner:id<6?'yo':'',delta:0,clause:15,elo:1500}));localStorage.setItem('fantasyPruebaV6',JSON.stringify({league:'Liga de prueba',team:'Raqueta del Sur',code:'QA2026',cash:19,p,ids:[0,1,2,3,4,5],cap:0,vice:1,bids:{},log:['Plantilla de prueba'],round:0,points:0,rivalPoints:0,cards:{intocable:false,set:false,gigante:false,conquista:false}}));});
+ await page.route('https://qa.invalid/photo/*',async route=>{
+ const id=Number(route.request().url().split('/').pop());const [w,h]=[[180,260],[320,180],[240,240]][id%3];
+ const svg='<svg xmlns="http://www.w3.org/2000/svg" width="'+w+'" height="'+h+'" viewBox="0 0 '+w+' '+h+'"><rect width="100%" height="100%" fill="#d0dfce"/><rect x="2" y="2" width="'+(w-4)+'" height="'+(h-4)+'" fill="none" stroke="#075b38" stroke-width="4"/><circle cx="'+w/2+'" cy="'+h*.29+'" r="'+Math.min(w,h)*.15+'" fill="#577c69"/><ellipse cx="'+w/2+'" cy="'+h*.75+'" rx="'+w*.33+'" ry="'+h*.25+'" fill="#164b36"/></svg>';
+ await route.fulfill({contentType:'image/svg+xml',body:svg});
+ });
+ await page.evaluate(()=>{const p=Array.from({length:14},(_,id)=>({id,photo:'https://qa.invalid/photo/'+id,n:'Tenista '+(id+1),club:'Club '+(id%7+1),v:[10,7,6,3,3,2][id]||5,owner:id<6?'yo':'',delta:0,clause:15,elo:1500}));localStorage.setItem('fantasyPruebaV6',JSON.stringify({league:'Liga de prueba',team:'Raqueta del Sur',code:'QA2026',cash:19,p,ids:[0,1,2,3,4,5],cap:0,vice:1,bids:{},log:['Plantilla de prueba'],round:0,points:0,rivalPoints:0,cards:{intocable:false,set:false,gigante:false,conquista:false}}));});
  await page.reload({waitUntil:'domcontentloaded'});
  await page.locator('.teamboard .athlete').first().waitFor({timeout:10000});
+ await page.waitForFunction(()=>Array.from(document.querySelectorAll('.teamboard .player-photo')).length===6&&Array.from(document.querySelectorAll('.teamboard .player-photo')).every(x=>x.complete&&x.naturalWidth>0),{},{timeout:10000});
+ const photoIssues=await page.evaluate(()=>Array.from(document.querySelectorAll('.teamboard .player-card')).flatMap(card=>{const frame=card.querySelector('.card-photo'),img=card.querySelector('.player-photo'),meta=card.querySelector('.player-meta');if(!frame||!img||!meta)return ['missing photo or metadata'];const f=frame.getBoundingClientRect(),i=img.getBoundingClientRect(),m=meta.getBoundingClientRect(),style=getComputedStyle(img);return [i.left<f.left-1||i.right>f.right+1||i.top<f.top-1||i.bottom>f.bottom+1?'image outside frame':null,m.top<f.bottom-1?'metadata overlaps photo':null,style.objectFit!=='contain'?'image may crop':null,getComputedStyle(frame).overflow!=='hidden'?'frame not clipped':null].filter(Boolean); }));
  await page.screenshot({path:'artifacts/'+width+'-alineacion.png',fullPage:true});
  const overflow=await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth);
  await page.addScriptTag({path:require.resolve('axe-core/axe.min.js')});
  const axe=await page.evaluate(async()=>{const r=await axe.run();return r.violations.map(v=>({id:v.id,impact:v.impact,count:v.nodes.length}));});
- report.push({width,overflow,errors,accessibility:axe});
+ report.push({width,overflow,errors,photoIssues,accessibility:axe});
  await page.close();
 }
 await browser.close();
 await fs.writeFile('artifacts/report.json',JSON.stringify(report,null,2));
-if(report.some(x=>x.overflow||x.errors.length))process.exitCode=1;
+if(report.some(x=>x.overflow||x.errors.length||x.photoIssues.length))process.exitCode=1;
