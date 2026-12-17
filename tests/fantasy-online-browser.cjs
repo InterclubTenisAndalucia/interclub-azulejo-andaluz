@@ -43,7 +43,7 @@ for(const width of [320,390,768,1280]){
  await page.getByRole('button',{name:'Vender',exact:true}).first().click();await page.getByRole('button',{name:'Confirmar venta'}).click();
  await page.getByText('Venta realizada.').waitFor();assert.equal(await page.locator('.player').count(),5);
  await page.getByRole('button',{name:'Mercado',exact:true}).click();await page.screenshot({path:out+'/03-market-'+width+'.png',fullPage:true});
- await page.getByRole('button',{name:'Pujar',exact:true}).first().click();await page.getByLabel('Importe en millones virtuales').fill('500');
+ await page.getByRole('button',{name:'Pujar',exact:true}).first().click();await page.getByLabel('Importe en millones virtuales').fill('500');console.log('Bid validity',await page.locator('#bid-form').evaluate(f=>({valid:f.checkValidity(),value:f.elements.amount.value,message:f.elements.amount.validationMessage,busy:document.querySelector('#online-app').getAttribute('aria-busy')})));
  await page.getByRole('button',{name:'Confirmar puja'}).click();await page.waitForFunction(()=>document.querySelector('dialog [data-dialog-status]')?.textContent.includes('Saldo insuficiente'),null,{timeout:10000}).catch(async e=>{console.error('Bid dialog:',await page.locator('dialog').innerText(),'status:',await page.locator('#online-status').innerText());await page.screenshot({path:out+'/error-bid-'+width+'.png',fullPage:true});throw e});
  await page.getByLabel('Importe en millones virtuales').fill('5.5');await page.getByRole('button',{name:'Confirmar puja'}).click();await page.getByText('Puja secreta guardada.').waitFor();
  await page.getByRole('button',{name:'Cancelar puja',exact:true}).click();await page.getByText('Puja cancelada.').waitFor();
