@@ -53,7 +53,7 @@ for(const width of [360,390,430,1440]){
    }
  }
  await page.getByRole('button',{name:'Equipo',exact:true}).click();
- const arena=await page.evaluate(async()=>{const r=await fetch('assets/fantasy-court-v31.webp');const blob=await r.blob();const img=await createImageBitmap(blob);return {ok:r.ok,width:img.width,height:img.height,size:blob.size,css:getComputedStyle(document.querySelector('.teamboard .court.grid')).backgroundImage.includes('fantasy-court-v31.webp')}});
+ const arena=await page.evaluate(async()=>{const r=await fetch('assets/fantasy-court-v31.webp');const blob=await r.blob();const img=await createImageBitmap(blob);return {ok:r.ok,width:img.width,height:img.height,size:blob.size,css:getComputedStyle(document.querySelector('.teamboard .matchhead')).backgroundImage.includes('fantasy-court-v31.webp')}});
  if(!arena.ok||arena.width<600||arena.size>150000||!arena.css)screenIssues.push('Arena asset validation failed');
  await page.screenshot({path:'artifacts/'+width+'-arena31.png',fullPage:true});
  await page.locator('#theme-toggle').click();
