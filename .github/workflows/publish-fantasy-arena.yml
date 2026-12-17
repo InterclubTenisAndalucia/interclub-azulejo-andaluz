@@ -1,0 +1,37 @@
+name: Publish verified Fantasy arena asset
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - '.github/workflows/publish-fantasy-arena.yml'
+permissions:
+  contents: write
+  actions: read
+jobs:
+  publish:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.ref_name }}
+      - uses: actions/download-artifact@v4
+        with:
+          name: fantasy-arena-render
+          run-id: 50125131217
+          github-token: ${{ github.token }}
+          path: /tmp/verified-arena
+      - name: Validate and commit only the reviewed WebP
+        run: |
+          test -s /tmp/verified-arena/court.webp
+          test "$(stat -c%s /tmp/verified-arena/court.webp)" -lt 150000
+          test "$(file -b --mime-type /tmp/verified-arena/court.webp)" = image/webp
+          mkdir -p assets
+          cp /tmp/verified-arena/court.webp assets/fantasy-court-v31.webp
+          git add -- assets/fantasy-court-v31.webp
+          if git diff --cached --quiet; then exit 0; fi
+          git config user.name "interclub-studio[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Add reviewed Blender Cycles Fantasy arena WebP"
+          git pull --rebase
+          git push
