@@ -6,6 +6,8 @@ const dateFmt=new Intl.DateTimeFormat('sv-SE',{timeZone:'Europe/Madrid',year:'nu
 const day=now=>dateFmt.format(new Date(now));
 const cents=n=>Math.round(n*100);
 const amount=n=>cents(n)/100;
+const units=n=>Math.round(n*1000);
+const balance=n=>units(n)/1000;
 function nextMidnight(now){
   const current=day(now);let lo=Math.floor(now/1000),hi=lo+27*3600;
   while(hi-lo>1){let mid=Math.floor((lo+hi)/2);if(day(mid*1000)===current)lo=mid;else hi=mid;}
@@ -24,8 +26,8 @@ function settle(state,marketIds,now){
     .sort((a,b)=>b[1]-a[1]||a[0]-b[0]);
   for(const [id,v] of entries){
     const p=state.p[id];
-    if(p&&!p.owner&&market.has(id)&&Number.isFinite(v)&&v>0&&cents(v)>=cents(p.v)&&cents(state.cash)>=cents(v)&&state.ids.length<6&&eligible(state,p)){
-      state.cash=amount(state.cash-v);p.owner='yo';p.protectedUntil=now+86400000;p.clause=amount(v*1.5);state.ids.push(id);won.push({id,v:amount(v)});
+    if(p&&!p.owner&&market.has(id)&&Number.isFinite(v)&&v>0&&cents(v)>=cents(p.v)&&units(state.cash)>=units(v)&&state.ids.length<6&&eligible(state,p)){
+      state.cash=balance(state.cash-v);p.owner='yo';p.protectedUntil=now+86400000;p.clause=amount(v*1.5);state.ids.push(id);won.push({id,v:amount(v)});
     }else lost.push(id);
   }
   state.bids={};return {won,lost};
@@ -50,13 +52,36 @@ function validateState(x){
   for(let i=0;i<x.p.length;i++){const p=x.p[i];if(!p||p.id!==i||typeof p.n!=='string'||typeof p.club!=='string'||!Number.isFinite(p.v)||p.v<=0||!['','yo','rival'].includes(p.owner)||((p.owner==='yo')!==x.ids.includes(i)))fail();}
   if(x.ids.some(id=>!Number.isInteger(id)||!x.p[id]))fail();
   if(x.ids.some(id=>x.ids.filter(other=>x.p[other].club===x.p[id].club).length>2))fail();
-  if(Object.entries(x.bids).some(([id,v])=>!Number.isInteger(+id)||!x.p[id]||x.p[id].owner||!Number.isFinite(v)||v<=0)||cents(Object.values(x.bids).reduce((a,b)=>a+b,0))>cents(x.cash))fail();
+  if(Object.entries(x.bids).some(([id,v])=>!Number.isInteger(+id)||!x.p[id]||x.p[id].owner||!Number.isFinite(v)||v<=0)||units(Object.values(x.bids).reduce((a,b)=>a+b,0))>units(x.cash))fail();
   if(x.market&&(!Array.isArray(x.market.ids)||typeof x.market.day!=='string'||x.market.ids.some(id=>!Number.isInteger(id)||!x.p[id])))fail();
   if(x.phase&&!['open','grace','locked'].includes(x.phase))fail();
   // Restore only from an explicit backup; reset transient history on incompatible shapes.
   if(x.journeys&&!Array.isArray(x.journeys))fail();
   if(x.catalogUltimate&&!Array.isArray(x.catalogUltimate))fail();
   if(x.ultimateLedger&&!Array.isArray(x.ultimateLedger))fail();
+  const finite=v=>typeof v==='number'&&Number.isFinite(v);
+  const optional=(v,check)=>v==null||check(v);
+  const idx=v=>Number.isInteger(v)&&v>=0&&v<x.p.length;
+  const text=v=>typeof v==='string'&&!/[<>\u0000-\u001f]/.test(v);
+  const url=v=>typeof v==='string'&&/^https?:\/\//i.test(v)&&!/["'<>]/.test(v);
+  for(const p of x.p){
+    for(const k of ['delta','clause','protectedUntil','weeklyRate','weeklyPoints'])if(!optional(p[k],finite))fail();
+    if(!optional(p.history,a=>Array.isArray(a)&&a.every(finite)))fail();
+    if(!optional(p.photo,url)||!optional(p.crest,url))fail();
+    if(!optional(p.sourceId,text)||!optional(p.sourceClubId,text)||!optional(p.listed,text)||!optional(p.lastValuation,text)||!optional(p.inactive,v=>typeof v==='boolean'))fail();
+  }
+  if(!optional(x.cap,idx)||!optional(x.vice,idx)||!optional(x.demoOffset,finite)||!optional(x.ultimateLastCash,finite))fail();
+  if(!optional(x.activeCard,v=>['intocable','set','conquista','ladron','gigante'].includes(v)))fail();
+  if(Object.values(x.cards).some(v=>typeof v!=='boolean'))fail();
+  if(!optional(x.proFrames,o=>Object.entries(o).every(([id,f])=>idx(+id)&&f&&finite(f.x)&&finite(f.y)&&f.x>=0&&f.x<=100&&f.y>=0&&f.y<=100)))fail();
+  if(!optional(x.v38Favorites,a=>Array.isArray(a)&&a.every(idx)))fail();
+  const score=o=>o&&idx(o.id)&&optional(o.played,v=>typeof v==='boolean')&&optional(o.count,finite)&&optional(o.p,finite)&&optional(o.basePoints,finite)&&optional(o.role,text)&&optional(o.detail,text);
+  if(!optional(x.last,o=>o&&finite(o.total)&&optional(o.stolen,finite)&&Array.isArray(o.scores)&&o.scores.every(score)))fail();
+  if(!optional(x.journeys,a=>a.every(o=>o&&Number.isInteger(o.round)&&finite(o.total)&&optional(o.rival,finite)&&optional(o.reward,finite)&&optional(o.stolen,finite)&&Array.isArray(o.scores)&&o.scores.every(score))))fail();
+  if(!optional(x.catalogUltimate,a=>a.every(o=>o&&Number.isInteger(o.round)&&Array.isArray(o.results)&&o.results.every(r=>Array.isArray(r)&&r.length===3&&idx(r[0])&&[0,1].includes(r[1])&&finite(r[2])))))fail();
+  if(!optional(x.ultimateLedger,a=>a.every(o=>o&&text(o.date)&&finite(o.cash)&&optional(o.delta,finite)&&text(o.event))))fail();
+  if(!optional(x.weekly,o=>o&&text(o.week)&&o.results&&Object.entries(o.results).every(([id,r])=>idx(+id)&&r&&finite(r.points)&&typeof r.played==='boolean'&&typeof r.scheduled==='boolean')))fail();
+  if(!optional(x.theft,o=>o&&idx(o.id)&&text(o.week)))fail();
   return x;
 }
 function mergeCatalog(state,base,normalize){
@@ -74,7 +99,7 @@ function mergeCatalog(state,base,normalize){
   for(const p of base)if(!used.has(p.sourceId)&&!state.p.some(old=>!old.sourceId&&key(old)===key(p)))state.p.push({...p,id:state.p.length});
   return state;
 }
-const api={day,nextMidnight,cents,amount,eligible,settle,validateState,mergeCatalog};
+const api={day,nextMidnight,cents,amount,units,balance,eligible,settle,validateState,mergeCatalog};
 if(typeof module!=='undefined'&&module.exports)module.exports=api;
 else root.FantasyRules=Object.freeze(api);
 })(globalThis);
