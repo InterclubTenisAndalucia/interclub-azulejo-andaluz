@@ -53,12 +53,14 @@ for(const width of [360,390,430,1440]){
    }
  }
  await page.getByRole('button',{name:'Equipo',exact:true}).click();
- const arena=await page.evaluate(async()=>{const r=await fetch('assets/fantasy-court-v31.webp');const blob=await r.blob();const img=await createImageBitmap(blob);return {ok:r.ok,width:img.width,height:img.height,size:blob.size,css:getComputedStyle(document.querySelector('.teamboard .matchhead')).backgroundImage.includes('fantasy-court-v31.webp')}});
+ const arena=await page.evaluate(async()=>{const r=await fetch('assets/fantasy-court-v31.webp');const blob=await r.blob();const img=await createImageBitmap(blob);return {ok:r.ok,width:img.width,height:img.height,size:blob.size,css:getComputedStyle(document.querySelector('.teamboard .court.grid')).backgroundImage.includes('fantasy-court-v31.webp')}});
  if(!arena.ok||arena.width<600||arena.size>150000||!arena.css)screenIssues.push('Arena asset validation failed');
- await page.screenshot({path:'artifacts/'+width+'-arena31.png',fullPage:true});
+ const courtGap=await page.evaluate(()=>{const cards=[...document.querySelectorAll('.teamboard .court .player-card')].map(e=>e.getBoundingClientRect());return {horizontal:cards[1].left-cards[0].right,vertical:cards[2].top-cards[0].bottom}});
+ if(courtGap.horizontal<30||courtGap.vertical<20)screenIssues.push('Court sightline obstructed');
+ await page.screenshot({path:'artifacts/'+width+'-arena33.png',fullPage:true});
  await page.locator('#theme-toggle').click();
  if(await page.locator('html').getAttribute('data-fantasy-theme')!=='night')screenIssues.push('Night mode failed');
- await page.screenshot({path:'artifacts/'+width+'-night31.png',fullPage:true});
+ await page.screenshot({path:'artifacts/'+width+'-night33.png',fullPage:true});
  await page.reload({waitUntil:'domcontentloaded'});
  await page.locator('.teamboard .athlete').first().waitFor();
  if(await page.locator('html').getAttribute('data-fantasy-theme')!=='night')screenIssues.push('Night mode persistence failed');
