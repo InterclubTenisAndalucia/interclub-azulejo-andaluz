@@ -52,7 +52,7 @@ function validateState(x){
   for(let i=0;i<x.p.length;i++){const p=x.p[i];if(!p||p.id!==i||typeof p.n!=='string'||typeof p.club!=='string'||!Number.isFinite(p.v)||p.v<=0||!['','yo','rival'].includes(p.owner)||((p.owner==='yo')!==x.ids.includes(i)))fail();}
   if(x.ids.some(id=>!Number.isInteger(id)||!x.p[id]))fail();
   if(x.ids.some(id=>x.ids.filter(other=>x.p[other].club===x.p[id].club).length>2))fail();
-  if(Object.entries(x.bids).some(([id,v])=>!Number.isInteger(+id)||!x.p[id]||x.p[id].owner||!Number.isFinite(v)||v<=0)||units(Object.values(x.bids).reduce((a,b)=>a+b,0))>units(x.cash))fail();
+  if(Object.entries(x.bids).some(([id,v])=>!Number.isInteger(+id)||!x.p[id]||x.p[id].owner||!Number.isFinite(v)||v<=0||Math.abs(amount(v)-v)>1e-8)||units(Object.values(x.bids).reduce((a,b)=>a+b,0))>units(x.cash))fail();
   if(x.market&&(!Array.isArray(x.market.ids)||typeof x.market.day!=='string'||x.market.ids.some(id=>!Number.isInteger(id)||!x.p[id])))fail();
   if(x.phase&&!['open','grace','locked'].includes(x.phase))fail();
   // Restore only from an explicit backup; reset transient history on incompatible shapes.
@@ -63,14 +63,14 @@ function validateState(x){
   const optional=(v,check)=>v==null||check(v);
   const idx=v=>Number.isInteger(v)&&v>=0&&v<x.p.length;
   const text=v=>typeof v==='string'&&!/[<>\u0000-\u001f]/.test(v);
-  const url=v=>typeof v==='string'&&/^https?:\/\//i.test(v)&&!/["'<>]/.test(v);
+  const url=v=>{if(typeof v!=='string'||/["'<>]/.test(v))return false;if(!v)return true;try{return new URL(v,'https://example.invalid/').protocol==='https:'}catch{return false}};
   for(const p of x.p){
     for(const k of ['delta','clause','protectedUntil','weeklyRate','weeklyPoints'])if(!optional(p[k],finite))fail();
     if(!optional(p.history,a=>Array.isArray(a)&&a.every(finite)))fail();
     if(!optional(p.photo,url)||!optional(p.crest,url))fail();
     if(!optional(p.sourceId,text)||!optional(p.sourceClubId,text)||!optional(p.listed,text)||!optional(p.lastValuation,text)||!optional(p.inactive,v=>typeof v==='boolean'))fail();
   }
-  if(!optional(x.cap,idx)||!optional(x.vice,idx)||!optional(x.demoOffset,finite)||!optional(x.ultimateLastCash,finite))fail();
+  if(!optional(x.cap,idx)||!optional(x.vice,idx)||!optional(x.demoOffset,finite)||!optional(x.v38Read,v=>Number.isInteger(v)&&v>=0)||!optional(x.ultimateLastCash,finite))fail();
   if(!optional(x.activeCard,v=>['intocable','set','conquista','ladron','gigante'].includes(v)))fail();
   if(Object.values(x.cards).some(v=>typeof v!=='boolean'))fail();
   if(!optional(x.proFrames,o=>Object.entries(o).every(([id,f])=>idx(+id)&&f&&finite(f.x)&&finite(f.y)&&f.x>=0&&f.x<=100&&f.y>=0&&f.y<=100)))fail();
