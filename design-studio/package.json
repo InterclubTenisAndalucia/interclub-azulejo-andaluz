@@ -1,0 +1,17 @@
+{
+  "name": "interclub-design-studio",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "qa": "node qa.mjs"
+  },
+  "devDependencies": {
+    "playwright": "1.56.1",
+    "puppeteer": "24.25.0",
+    "sharp": "0.34.5",
+    "gsap": "3.13.0",
+    "lighthouse": "12.8.2",
+    "axe-core": "4.11.0",
+    "storybook": "9.1.16"
+  }
+}
