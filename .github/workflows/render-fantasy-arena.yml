@@ -1,0 +1,32 @@
+name: Render Fantasy premium arena
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - '.github/workflows/render-fantasy-arena.yml'
+      - 'design-studio/render-fantasy-court.py'
+permissions:
+  contents: read
+jobs:
+  render:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Install Blender and WebP tools
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends blender webp
+      - name: Render actual 3D arena
+        run: |
+          mkdir -p /tmp/fantasy-arena
+          COURT_OUTPUT=/tmp/fantasy-arena/court.png blender -b --factory-startup --python-exit-code 1 --python design-studio/render-fantasy-court.py
+          test -s /tmp/fantasy-arena/court.png
+          cwebp -q 83 /tmp/fantasy-arena/court.png -o /tmp/fantasy-arena/court.webp
+          test -s /tmp/fantasy-arena/court.webp
+      - uses: actions/upload-artifact@v4
+        with:
+          name: fantasy-arena-render
+          path: /tmp/fantasy-arena/
