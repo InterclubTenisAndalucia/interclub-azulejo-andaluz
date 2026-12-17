@@ -18,7 +18,7 @@ jobs:
       - uses: actions/download-artifact@v4
         with:
           name: fantasy-arena-render
-          run-id: 50125131217
+          run-id: 50128727211
           github-token: ${{ github.token }}
           path: /tmp/verified-arena
       - name: Validate and commit only the reviewed WebP
@@ -27,11 +27,11 @@ jobs:
           test "$(stat -c%s /tmp/verified-arena/court.webp)" -lt 150000
           test "$(file -b --mime-type /tmp/verified-arena/court.webp)" = image/webp
           mkdir -p assets
-          cp /tmp/verified-arena/court.webp assets/fantasy-court-v31.webp
-          git add -- assets/fantasy-court-v31.webp
+          cp /tmp/verified-arena/court.webp assets/fantasy-court-v34.webp
+          git add -- assets/fantasy-court-v34.webp
           if git diff --cached --quiet; then exit 0; fi
           git config user.name "interclub-studio[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git commit -m "Add reviewed Blender Cycles Fantasy arena WebP"
+          git commit -m "Add reviewed textured Fantasy arena V34 WebP"
           git pull --rebase
           git push
