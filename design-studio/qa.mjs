@@ -33,13 +33,7 @@ for(const width of [360,390,430,1440]){
  await page.screenshot({path:'artifacts/'+width+'-ficha.png'});
  await page.locator('#sheet .close').click();
  for(const [label,selector,file] of [['Mercado','.market-card-grid','mercado'],['Cláusulas','.rivalteam','clausulas'],['Bolsa','#stock-list','bolsa'],['Liga','.league-podium','liga'],['Actividad','.historyentry','actividad']]){
-   await page.locator('nav button').filter({hasText:new RegExp('^'+label+'
- await page.close();
-}
-await browser.close();
-await fs.writeFile('artifacts/report.json',JSON.stringify(report,null,2));
-if(report.some(x=>x.overflow||x.errors.length||x.photoIssues.length||x.screenIssues.length))process.exitCode=1;
-)}).click();
+   await page.getByRole('button',{name:label,exact:true}).click();
    await page.locator(selector).first().waitFor();
    if(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth))screenIssues.push(label+' horizontal overflow');
    await page.screenshot({path:'artifacts/'+width+'-'+file+'.png',fullPage:true});
@@ -47,6 +41,15 @@ if(report.some(x=>x.overflow||x.errors.length||x.photoIssues.length||x.screenIss
       await page.locator('#marketsearch').fill('zzzz-no-match');
       if(await page.locator('#marketlist > :visible').count())screenIssues.push('Market search did not hide unmatched cards');
       await page.locator('#marketsearch').fill('');
+      await page.locator('#marketsort').selectOption('desc');
+      const prices=await page.locator('#marketlist > *').evaluateAll(rows=>rows.map(x=>Number(x.dataset.price)));
+      if(prices.some((v,i)=>i>0&&v>prices[i-1]))screenIssues.push('Market sort failed');
+   }
+   if(label==='Bolsa'){
+      await page.locator('#stock-sort').selectOption('value');
+      await page.locator('.stock-row').first().click();
+      await page.locator('#sheet[open]').waitFor();
+      await page.locator('#sheet .close').click();
    }
  }
  report.push({width,overflow,errors,photoIssues,screenIssues,accessibility:axe});
@@ -54,4 +57,4 @@ if(report.some(x=>x.overflow||x.errors.length||x.photoIssues.length||x.screenIss
 }
 await browser.close();
 await fs.writeFile('artifacts/report.json',JSON.stringify(report,null,2));
-if(report.some(x=>x.overflow||x.errors.length||x.photoIssues.length))process.exitCode=1;
+if(report.some(x=>x.overflow||x.errors.length||x.photoIssues.length||x.screenIssues.length))process.exitCode=1;
